@@ -239,7 +239,7 @@ export function LocationsView() {
   const { startBooking } = useStore();
   return <>
     <PageHead title="Our Locations" sub="Choose your city to see local services and the localities we cover." cr={[[null, "Locations"]]} />
-    <section className="sec"><div className="container"><div className="note info" style={{ marginBottom: 26 }}><Ic n="clock" s={18} /><div><b>Service hours:</b> Ahmedabad — Mon–Sun · 8:00 AM – 8:00 PM. All other cities — 24/7, day and night.</div></div><CityCards big /><div className="note info" style={{ marginTop: 26 }}><Ic n="map" s={18} /><div>Your city isn&apos;t listed? <button className="link" onClick={() => startBooking()}>Send an enquiry</button> — we&apos;re expanding.</div></div></div></section>
+    <section className="sec"><div className="container"><div className="note info" style={{ marginBottom: 26 }}><Ic n="clock" s={18} /><div><b>Service hours:</b> 24/7 in all cities, including Ahmedabad — day and night, all 7 days.</div></div><CityCards big /><div className="note info" style={{ marginTop: 26 }}><Ic n="map" s={18} /><div>Your city isn&apos;t listed? <button className="link" onClick={() => startBooking()}>Send an enquiry</button> — we&apos;re expanding.</div></div></div></section>
     <CtaBlock />
   </>;
 }

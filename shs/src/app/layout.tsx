@@ -49,11 +49,11 @@ const siteLd = {
 const orgLd = {
   "@context": "https://schema.org", "@type": ["EmploymentAgency", "LocalBusiness"], "@id": SITE + "/#business",
   name: BRAND, alternateName: "Smart Home Service Ahmedabad", slogan: "Trusted Service for a Better Life",
-  url: SITE, logo: SITE + "/logo.svg", image: SITE + "/opengraph-image",
+  url: SITE, logo: SITE + "/logo.png", image: SITE + "/opengraph-image",
   telephone: tel(PHONE), email: EMAIL, priceRange: "₹₹",
   address: { "@type": "PostalAddress", streetAddress: ADDR.street, addressLocality: `${ADDR.locality}, ${ADDR.city}`, addressRegion: ADDR.region, postalCode: ADDR.pin, addressCountry: ADDR.country },
   hasMap: mapsLink(ADDRESS),
-  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "08:00", closes: "20:00" }],
+  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }],
   contactPoint: [PHONE, PHONE2].map(p => ({ "@type": "ContactPoint", telephone: tel(p), email: EMAIL, contactType: "customer service", areaServed: "IN", availableLanguage: ["English", "Hindi", "Gujarati"] })),
   description: "Smart Home Service is a domestic staff placement agency in Naranpura, Ahmedabad providing verified house maids, house servants, cooks, baby sitters, nanny/aaya, elder care, patient caretakers, drivers and office boys.",
   areaServed: CITIES.map(c => ({ "@type": "City", name: c.name, containedInPlace: { "@type": "State", name: "Gujarat" } })),
