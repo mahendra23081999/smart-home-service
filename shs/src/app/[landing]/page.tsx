@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   
   const p = parse(landing); const s = p && SERVICES.find(x => x.slug === p.svc), c = p && CITIES.find(x => x.slug === p.city);
   if (!s || !c) return meta("Home services", "Home services in Gujarat", `/${landing}`, { noindex: true });
-  return meta(`${s.name} in ${c.name} — Verified Staff Near You`, `Smart Home Service provides verified ${s.name.toLowerCase()} in ${c.name}: ${c.areas.slice(0, 4).join(", ")} and nearby areas. Interview before you hire. Call +91 81607 35095.`, `/${landing}`);
+  return meta(`${s.name} in ${c.name} — Verified Staff Near You`, `Smart Home Service provides verified ${s.name.toLowerCase()} in ${c.name}: ${c.areas.slice(0, 4).join(", ")} and nearby areas. Interview before you hire. Call +91 87990 56949.`, `/${landing}`);
 }
 
 export default async function Page({ params }: P) {

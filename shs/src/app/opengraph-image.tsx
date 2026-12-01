@@ -20,7 +20,7 @@ export default function OgImage() {
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 32, borderTop: "6px solid #7cb82f", paddingTop: 22 }}>
         <span>Reliable &amp; Trained Staff</span>
-        <span style={{ color: "#ffd84d", fontWeight: 700 }}>+91 81607 35095 · +91 87990 56949</span>
+        <span style={{ color: "#ffd84d", fontWeight: 700 }}>+91 87990 56949</span>
       </div>
     </div>,
     size,

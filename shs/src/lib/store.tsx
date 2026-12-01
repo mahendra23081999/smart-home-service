@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import { blankBooking, seed, T, today, type Booking, type State } from "./data";
 import { cityName, dutyName, fmtDate, newId, svcName } from "./utils";
-import { OLD_CONTACT, PHONE, WHATSAPP } from "./site";
+import { OLD_NUMBERS, PHONE, WHATSAPP } from "./site";
 
 // Frontend-only persistence. Everything lives in this browser's localStorage.
 // To add a real backend later, replace load/save and the actions below with API calls.
@@ -67,10 +67,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const st = { ...base.settings, ...(d.settings || {}) };
           for (const k of ["phone", "wa", "email", "address"] as const) if (!st[k]) st[k] = base.settings[k];
           if (st.address === "Ahmedabad, Gujarat" || st.address.includes("Pushpak Apartment")) st.address = base.settings.address; // old address
-          if (st.phone.replace(/\D/g, "").endsWith(OLD_CONTACT.wa.slice(2))) st.phone = base.settings.phone; // old number
+          const isOld = (v: string) => OLD_NUMBERS.some(n => v.replace(/\D/g, "").endsWith(n));
+          if (isOld(st.phone)) st.phone = base.settings.phone; // old numbers (old office, Daksh)
           if (!st.hours || st.hours === "Mon–Sun · 8:00 AM – 8:00 PM" || st.hours === "Ahmedabad: Mon–Sun · 8:00 AM – 8:00 PM | Other cities: 24/7") st.hours = base.settings.hours; // old hours
-          if (st.wa.replace(/\D/g, "").endsWith(OLD_CONTACT.wa.slice(2))) st.wa = base.settings.wa;
-          setS({ ...base, ...d, services, plans, settings: st });
+          if (isOld(st.wa)) st.wa = base.settings.wa;
+          // Surat is no longer served: drop it from saved data.
+          const cities = (d.cities || base.cities).filter(c => c.slug !== "surat");
+          const staff = (d.staff || base.staff).map(p => p.city === "surat" ? { ...p, city: "ahmedabad", area: "Satellite" } : p);
+          const bookings = (d.bookings || base.bookings).map(b => b.city === "surat" ? { ...b, city: "ahmedabad", area: "Satellite" } : b);
+          if (st.availability === "Serving 10 cities across Gujarat") st.availability = base.settings.availability;
+          setS({ ...base, ...d, services, plans, cities, staff, bookings, settings: st });
         }
       }
     } catch { /* ignore */ }

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { StoreProvider } from "@/lib/store";
-import { ADDR, ADDRESS, BRAND, EMAIL, PHONE, PHONE2, SITE, mapsLink } from "@/lib/site";
+import { ADDR, ADDRESS, BRAND, EMAIL, PHONE, SITE, mapsLink } from "@/lib/site";
 import { JsonLd } from "@/lib/seo";
 import { CITIES, SERVICES } from "@/lib/data";
 import { DemoBar, Floating, Footer, ModalRoot, Nav, RevealObserver, Toast, Topbar } from "@/components/chrome";
@@ -23,7 +23,7 @@ const KEYWORDS = [
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: `${BRAND} Ahmedabad — Maid, Cook, Baby Sitter, Elder Care & Driver Agency`, template: `%s | ${BRAND}` },
-  description: "Smart Home Service, Ahmedabad: verified house maids, servants, cooks, baby sitters, nanny/aaya, elder care, patient caretakers, drivers and office boys. Reliable & trained staff across Gujarat. Call +91 81607 35095.",
+  description: "Smart Home Service, Ahmedabad: verified house maids, servants, cooks, baby sitters, nanny/aaya, elder care, patient caretakers, drivers and office boys. Reliable & trained staff across Gujarat. Call +91 87990 56949.",
   applicationName: BRAND,
   keywords: KEYWORDS,
   authors: [{ name: BRAND, url: SITE }],
@@ -54,7 +54,7 @@ const orgLd = {
   address: { "@type": "PostalAddress", streetAddress: ADDR.street, addressLocality: `${ADDR.locality}, ${ADDR.city}`, addressRegion: ADDR.region, postalCode: ADDR.pin, addressCountry: ADDR.country },
   hasMap: mapsLink(ADDRESS),
   openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }],
-  contactPoint: [PHONE, PHONE2].map(p => ({ "@type": "ContactPoint", telephone: tel(p), email: EMAIL, contactType: "customer service", areaServed: "IN", availableLanguage: ["English", "Hindi", "Gujarati"] })),
+  contactPoint: [PHONE].map(p => ({ "@type": "ContactPoint", telephone: tel(p), email: EMAIL, contactType: "customer service", areaServed: "IN", availableLanguage: ["English", "Hindi", "Gujarati"] })),
   description: "Smart Home Service is a domestic staff placement agency in Naranpura, Ahmedabad providing verified house maids, house servants, cooks, baby sitters, nanny/aaya, elder care, patient caretakers, drivers and office boys.",
   areaServed: CITIES.map(c => ({ "@type": "City", name: c.name, containedInPlace: { "@type": "State", name: "Gujarat" } })),
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Home services", itemListElement: SERVICES.map(sv => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: sv.name, url: `${SITE}/services/${sv.slug}` } })) },

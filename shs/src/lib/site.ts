@@ -3,11 +3,10 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.smarthomes
 export const BRAND = "Smart Home Service";
 
 // Business contact details (also editable in Admin → Settings).
-export const PHONE = "+91 81607 35095";        // Daksh — main number shown on the site; click-to-call uses tel:+918160735095
-export const PHONE2 = "+91 87990 56949";       // Anita — second contact number
-export const WHATSAPP = "918160735095";         // wa.me number: country code + number, digits only
+export const PHONE = "+91 87990 56949";        // Anita — the only number shown on the site; click-to-call uses tel:+918799056949
+export const WHATSAPP = "918799056949";         // wa.me number: country code + number, digits only
 /** Old contact values that may still be saved in visitors' browsers; replaced with the ones above on load. */
-export const OLD_CONTACT = { phone: "+91 96363 26949", wa: "919636326949" };
+export const OLD_NUMBERS = ["9636326949", "8160735095"]; // old office number, Daksh
 // Working hours: every city, including Ahmedabad, round the clock.
 export const HOURS = "Open 24/7 — all cities, Mon–Sun";
 /** Service hours for one city's pages. */
