@@ -4,10 +4,10 @@ import { HS_BG, HS_FLOAT } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { routeForLink } from "@/lib/utils";
 import { cssv, Ic, Photo, PhotoCredit, Scene } from "./art";
-import { Hi } from "./blocks";
+import { Hi, WaIcon } from "./blocks";
 
 export default function HeroSlider() {
-  const { S, t, startBooking, go } = useStore();
+  const { S, t, startBooking, go, openWA, callNow } = useStore();
   const sl = S.slides.filter(x => x.active);
   const [i, setI] = useState(0); const [cycle, setCycle] = useState(0);
   const [hover, setHover] = useState(false); const [user, setUser] = useState(false);
@@ -35,8 +35,8 @@ export default function HeroSlider() {
             <span className="eyebrow" style={{ color: "#ffd84d" }}>{x.eyebrow}</span>
             <H className="hs-title">{T0 ? t("heroT") : <Hi text={x.title} />}</H>
             <p className="lead">{T0 ? t("heroS") : x.sub}</p>
-            <div className="hero-cta"><button className="btn btn-primary" onClick={() => slideGo(x.link)} tabIndex={k === cur ? 0 : -1}>{x.cta || t("book")} <Ic n="arrow" s={16} /></button><button className="btn btn-light" onClick={() => go("/services")} tabIndex={k === cur ? 0 : -1}>{t("explore")}</button></div>
-            <div className="hero-points"><span><Ic n="shield" s={16} /> ID & reference checked</span><span><Ic n="interview" s={16} /> Interview before you hire</span><span><Ic n="refresh" s={16} /> Replacement assistance</span></div>
+            <div className="hero-cta"><button className="btn btn-primary btn-lg" onClick={() => slideGo(x.link)} tabIndex={k === cur ? 0 : -1}>{x.cta === "Book Now" || !x.cta ? t("bookNow") : x.cta} <Ic n="arrow" s={18} /></button><button className="btn btn-wa btn-lg" onClick={() => openWA()} tabIndex={k === cur ? 0 : -1}><WaIcon s={18} /> WhatsApp</button><button className="btn btn-light btn-lg" onClick={callNow} tabIndex={k === cur ? 0 : -1}><Ic n="phone" s={17} /> {S.settings.phone}</button></div>
+            <div className="hero-points"><span><Ic n="clock" s={16} /> Open 24/7</span><span><Ic n="shield" s={16} /> ID & reference checked</span><span><Ic n="interview" s={16} /> Interview before you hire</span><span><Ic n="map" s={16} /> {S.settings.availability}</span></div>
           </div>
           <div className="hs-artwrap">
             <div className="hs-art">{x.img ? <img src={x.img} alt={x.alt || x.eyebrow} /> : <><Photo k={x.scene} sizes="(max-width: 960px) 100vw, 600px" eager={k === 0} fallback={<Scene k={x.scene} label={x.eyebrow} />} /><PhotoCredit k={x.scene} /></>}</div>

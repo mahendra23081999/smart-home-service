@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0f2a66", width: "device-width", initialScale: 1 };
 
-const tel = (p: string) => p.replace(/s/g, "");
+const tel = (p: string) => p.replace(/\s/g, "");
 // WebSite tells Google the site's name (shown above the result); LocalBusiness powers the local / Maps result.
 const siteLd = {
   "@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#website", name: BRAND,

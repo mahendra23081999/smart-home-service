@@ -5,7 +5,7 @@ import { CITY_GRAD, DUTY, GROUPS, LANGS, POL, STAFF_COLOR, STEPS, VER_DESC, VER_
 import { useStore } from "@/lib/store";
 import { activeCities, activeSvcs, availText, cityBy, cityName, cityOpts, dutyName, fmtDate, landingSlug, normPhone, photoKey, priceText, publicStaff, ranked, readForm, sceneFor, svcBy, svcName, V, type MatchReq } from "@/lib/utils";
 import { cssv, Ic, Ph, StarIc } from "@/components/art";
-import { Avatar, CityArea, CtaBlock, DemoTag, FaqBlock, Field, Form, InterviewModal, NotFoundView, PageHead, ProCard, QuickEnquiry, ReviewCards, SvcCard, SvcSelect, VerBadge, type Errs } from "@/components/blocks";
+import { Avatar, CtaBlock, DemoTag, FaqBlock, Field, Form, InterviewModal, NotFoundView, PageHead, ProCard, QuickEnquiry, ReviewCards, SvcCard, SvcSelect, VerBadge, type Errs } from "@/components/blocks";
 import HeroSlider from "@/components/HeroSlider";
 import { cityHours, mapsEmbed, mapsLink } from "@/lib/site";
 
@@ -17,25 +17,27 @@ export function HomeView() {
   const [g, setG] = useState("all"); const [all, setAll] = useState(false);
   const [minDate, setMinDate] = useState<string>(); useEffect(() => setMinDate(today()), []); // set in the browser so static pages don't freeze the build date
   const st = S.stats; const hasStats = Object.values(st).some(Boolean);
-  const featured = ranked(S, {}).slice(0, 4).map(x => x.p);
+  const featured = ranked(S, {}).map(x => x.p).filter(p => !p.demo).slice(0, 4); // sample profiles stay off the home page
+  const reviews = S.reviews.filter(r => r.status === "approved" && !r.demo).slice(0, 3);
   const list = activeSvcs(S).filter(s => g === "all" || s.group === g);
   const shown = g === "all" && !all ? list.slice(0, 8) : list;
   const Stat = ({ v, l, i }: { v: string; l: string; i: string }) => <div className="stat"><Ic n={i} s={24} /><b>{v || "—"}</b><span>{l}</span></div>;
   return <>
     <HeroSlider />
     <div className="container search-wrap"><Form className="search" onData={d => {
-      setFP({ city: d.s_city, area: d.s_area, service: d.s_svc, duty: d.s_duty });
-      setPref({ service: d.s_svc, city: d.s_city, area: d.s_area, duty: d.s_duty, date: d.s_date }); go("/find-professionals");
+      setFP({ city: d.s_city, service: d.s_svc, duty: d.s_duty });
+      setPref({ service: d.s_svc, city: d.s_city, duty: d.s_duty, date: d.s_date }); go("/find-professionals");
     }}>
-      <CityArea cityName="s_city" areaName="s_area" cityLabel="City" areaLabel="Area / Locality" cityPlaceholder="Select your city" />
+      <Field name="s_city" label="City" type="select" opts={cityOpts(S)} placeholder="Select your city" />
       <SvcSelect name="s_svc" label="Service" />
       <Field name="s_duty" label="Duty type" type="select" opts={DUTY.map(d => [d.k, d.n])} placeholder="Select duty type" />
       <Field name="s_date" label="Start date" type="date" min={minDate} />
       <button className="btn btn-primary"><Ic n="search" s={18} /> {t("findBtn")}</button>
     </Form></div>
 
-    <section className="sec-tight"><div className="container"><div className="stats reveal"><Stat v={st.pros} l="Verified Professionals" i="shield" /><Stat v={st.families} l="Happy Families" i="heart" /><Stat v={st.years} l="Years of Experience" i="star" /><Stat v={st.cities} l="Cities Served" i="map" /><Stat v={st.placements} l="Successful Placements" i="check" /></div>
-      {!hasStats && <p className="muted small" style={{ textAlign: "center", marginTop: 10 }}>Figures are published from Admin → Content once verified — no placeholder numbers are shown.</p>}</div></section>
+    <section className="sec-tight"><div className="container"><div className="stats reveal">{hasStats
+      ? <>{([[st.pros, "Verified Professionals", "shield"], [st.families, "Happy Families", "heart"], [st.years, "Years of Experience", "star"], [st.cities, "Cities Served", "map"], [st.placements, "Successful Placements", "check"]] as const).map(([v, l, i]) => v ? <Stat key={l} v={v} l={l} i={i} /> : null)}</>
+      : <><Stat v={String(activeSvcs(S).length)} l="Home services" i="home" /><Stat v={String(activeCities(S).length)} l="Cities in Gujarat" i="map" /><Stat v={String(VER_ITEMS.length)} l="Verification checks" i="shield" /><Stat v={String(DUTY.length)} l="Duty types to choose" i="cal" /><Stat v="24/7" l="Open every day" i="clock" /></>}</div></div></section>
 
     <section className="sec"><div className="container"><div className="sec-head"><span className="eyebrow">Our services</span><h2>Explore our home services</h2><p>From a part-time maid to round-the-clock elder care — every service comes with interviewed, reference-checked professionals.</p></div>
       <div className="pills" role="tablist">{[["all", "All services"], ...groupEntries().map(([k, G]) => [k, G.n])].map(([k, l]) => <button key={k} role="tab" aria-selected={g === k} className={"pill" + (g === k ? " active" : "")} onClick={() => setG(k)}>{l}</button>)}</div>
@@ -43,10 +45,10 @@ export function HomeView() {
       {g === "all" && !all && <div style={{ textAlign: "center", marginTop: 30 }}><button className="btn btn-ghost" onClick={() => setAll(true)}>View all {list.length} services <Ic n="arrow" s={16} /></button></div>}
     </div></section>
 
-    <section className="sec sec-white"><div className="container"><div className="sec-head"><span className="eyebrow">Featured professionals</span><h2>Meet professionals ready to help</h2><p>Profiles show first names only. Phone numbers, addresses and identity documents are never shown publicly.</p></div>
+    {featured.length > 0 && <section className="sec sec-white"><div className="container"><div className="sec-head"><span className="eyebrow">Featured professionals</span><h2>Meet professionals ready to help</h2><p>Profiles show first names only. Phone numbers, addresses and identity documents are never shown publicly.</p></div>
       <div className="grid g4">{featured.map(p => <ProCard key={p.id} p={p} />)}</div>
       <div style={{ textAlign: "center", marginTop: 30 }}><Link className="btn btn-navy" href="/find-professionals">Browse all professionals <Ic n="arrow" s={16} /></Link></div>
-    </div></section>
+    </div></section>}
 
     <section className="sec"><div className="container"><div className="sec-head"><span className="eyebrow">Why choose us</span><h2>Trust is built into every step</h2><p>We tell you exactly what has been checked — and what hasn&apos;t yet.</p></div>
       <div className="grid g4">{WHY.map(([i, h, p]) => <div key={h} className="card why reveal"><span className="wi"><Ic n={i} s={22} /></span><div><h4>{h}</h4><p>{p}</p></div></div>)}</div>
@@ -61,14 +63,14 @@ export function HomeView() {
       <div className="grid g4">{DUTY.map(d => <div key={d.k} className="card duty reveal" style={cssv({ "--dc": d.c })}><span className="di"><Ic n={d.ic} s={24} /></span><h3 style={{ fontSize: 18 }}>{d.n}</h3><p className="muted" style={{ fontSize: 14, margin: 0 }}>{d.d}</p><dl><div><dt>Availability</dt><dd>{d.avail}</dd></div><div><dt>Arrangement</dt><dd>{d.arr}</dd></div><div><dt>Pricing</dt><dd>{d.price}</dd></div></dl><button className="btn btn-ghost btn-sm btn-block" style={{ marginTop: 16 }} onClick={() => startBooking({ duty: d.k })}>Book {d.n.split(" ")[0].toLowerCase()} help</button></div>)}</div>
     </div></section>
 
-    <section className="sec sec-white"><div className="container"><div className="sec-head"><span className="eyebrow">Locations</span><h2>Serving families across Gujarat</h2><p>Choose your city to see local services and areas we cover.</p></div>
+    <section className="sec sec-white"><div className="container"><div className="sec-head"><span className="eyebrow">Locations</span><h2>Serving families across Gujarat</h2><p>Choose your city. Our services are available in every area, 24/7.</p></div>
       <CityCards />
     </div></section>
 
-    <section className="sec"><div className="container"><div className="sec-head"><span className="eyebrow">Reviews</span><h2>What families say</h2><p>Only genuine reviews from completed bookings are published, after admin approval.</p></div>
-      <ReviewCards list={S.reviews.filter(r => r.status === "approved").slice(0, 3)} />
+    {reviews.length > 0 && <section className="sec"><div className="container"><div className="sec-head"><span className="eyebrow">Reviews</span><h2>What families say</h2><p>Only genuine reviews from completed bookings are published, after admin approval.</p></div>
+      <ReviewCards list={reviews} />
       <p style={{ textAlign: "center", marginTop: 22 }} className="muted">Booked with us? <Link className="link" href={S.user ? "/dashboard" : "/login"}>Share your review from your dashboard</Link></p>
-    </div></section>
+    </div></section>}
 
     <section className="sec sec-white"><div className="container"><div className="sec-head"><span className="eyebrow">Blog</span><h2>Latest guides for families</h2></div><BlogGrid limit={3} /></div></section>
     <section className="sec"><div className="container"><div className="sec-head"><span className="eyebrow">About us</span><h2>Smart Home Service — domestic staff agency in Ahmedabad</h2>
@@ -80,9 +82,9 @@ export function HomeView() {
   </>;
 }
 function Timeline() { return <div className="timeline">{STEPS.map(([i, h, p], n) => <div key={h} className="tstep reveal"><div className="num"><Ic n={i} s={28} /><b>{n + 1}</b></div><div><h4>{h}</h4><p>{p}</p></div></div>)}</div>; }
-function CityCards({ big }: { big?: boolean }) {
+function CityCards() {
   const { S } = useStore();
-  return <div className="grid g4" style={{ gridTemplateColumns: `repeat(auto-fill,minmax(${big ? 240 : 210}px,1fr))` }}>{activeCities(S).map((c, i) => <Link key={c.slug} className="city-card reveal" href={`/locations/${c.slug}`} style={cssv({ "--g": CITY_GRAD[i % CITY_GRAD.length], ...(big ? { minHeight: "180px" } : {}) })}><span><Ic n="map" s={16} /> {c.areas.length} areas{big ? "" : " listed"}</span><h3>{c.name}</h3><span>{big ? c.areas.slice(0, 3).join(" · ") + "…" : "Maids · Cooks · Nannies · Care →"}</span></Link>)}</div>;
+  return <div className="grid g3">{activeCities(S).map((c, i) => <Link key={c.slug} className="city-card reveal" href={`/locations/${c.slug}`} style={cssv({ "--g": CITY_GRAD[i % CITY_GRAD.length] })}><span className="city-top"><span className="city-pin"><Ic n="map" s={22} /></span><span className="city-ok"><Ic n="check" s={13} sw={2.6} /> All areas available</span></span><h3>{c.name}</h3><span className="city-sub">Maids · Cooks · Nannies · Care · Drivers</span><span className="city-go">View services <Ic n="arrow" s={15} /></span></Link>)}</div>;
 }
 function BlogGrid({ limit }: { limit?: number }) {
   const { S } = useStore();
@@ -107,8 +109,8 @@ export function ServiceDetailView({ slug }: { slug: string }) {
   const s = svcBy(S, slug); if (!s || !s.active) return <NotFoundView />;
   const G = GROUPS[s.group];
   const related = activeSvcs(S).filter(x => x.group === s.group && x.slug !== slug).slice(0, 4);
-  const pros = ranked(S, { service: slug }).filter(x => x.s >= 50).slice(0, 3);
-  const revs = S.reviews.filter(r => r.status === "approved" && (r.service === slug || svcBy(S, r.service)?.group === s.group)).slice(0, 3);
+  const pros = ranked(S, { service: slug }).filter(x => x.s >= 50 && !x.p.demo).slice(0, 3);
+  const revs = S.reviews.filter(r => r.status === "approved" && !r.demo && (r.service === slug || svcBy(S, r.service)?.group === s.group)).slice(0, 3);
   const duties = DUTY.filter(d => s.group === "clean" ? ["hourly", "part-time"].includes(d.k) : slug === "part-time-maid" ? ["part-time", "hourly"].includes(d.k) : slug === "live-in-maid" ? d.k === "live-in" : true);
   return <>
     <section className="phead"><div className="container split" style={{ alignItems: "center" }}><div>
@@ -127,7 +129,7 @@ export function ServiceDetailView({ slug }: { slug: string }) {
       <h2>How staff are verified</h2><div className="card pad" style={{ marginBottom: 34 }}><ul className="list-check">{VER_ITEMS.map(([k, l]) => <li key={k}><Ic n="shield" s={18} /><span><b>{l}</b> — {VER_DESC[k]}</span></li>)}</ul></div>
       <h2>How it works</h2><div className="card pad" style={{ marginBottom: 34 }}><ul className="stl">{STEPS.map(([, h, p], n) => <li key={h} className="done"><span className="sd">{n + 1}</span><div><b style={{ color: "var(--navy)" }}>{h}</b><div className="muted small">{p}</div></div></li>)}</ul></div>
       {pros.length > 0 && <><h2>Professionals for {s.name.toLowerCase()}</h2><div className="grid g2" style={{ marginBottom: 34 }}>{pros.map(x => <ProCard key={x.p.id} p={x.p} score={x.s} />)}</div></>}
-      <h2>What customers say</h2><div style={{ marginBottom: 34 }}><ReviewCards list={revs} /></div>
+      {revs.length > 0 && <><h2>What customers say</h2><div style={{ marginBottom: 34 }}><ReviewCards list={revs} /></div></>}
       <h2>FAQs</h2><FaqBlock list={serviceFaqs(s.name, priceText(s))} />
       <h2 style={{ marginTop: 34 }}>{s.name} near you</h2><div className="chips">{activeCities(S).map(c => <Link key={c.slug} className="chip click" href={landingSlug(slug, c.slug)}>{s.name} in {c.name}</Link>)}</div>
     </div><aside className="sticky"><QuickEnquiry slug={slug} />{related.length > 0 && <div className="card pad" style={{ marginTop: 18 }}><h4>Related services</h4><ul className="list-check">{related.map(r => <li key={r.slug}><Ic n="arrow" s={16} /><Link href={`/services/${r.slug}`}>{r.name}</Link></li>)}</ul></div>}</aside></div></section>
@@ -140,16 +142,16 @@ export function FindView() {
   const { S, FP, setFP, startBooking } = useStore();
   const [k, setK] = useState(0);
   const f = FP; const hasF = Object.entries(f).some(([key, v]) => v && !(key === "gender" && v === "No preference"));
-  const list = publicStaff(S).filter(p => (!f.group || p.group === f.group) && (!f.city || p.city === f.city) && (!f.area || p.area === f.area) && (!f.lang || p.langs.includes(f.lang)) && (!f.exp || p.exp >= +f.exp) && (!f.duty || p.duty.includes(f.duty)) && (!f.service || p.services.includes(f.service) || svcBy(S, f.service)?.group === p.group));
+  const list = publicStaff(S).filter(p => (!f.group || p.group === f.group) && (!f.city || p.city === f.city) && (!f.lang || p.langs.includes(f.lang)) && (!f.exp || p.exp >= +f.exp) && (!f.duty || p.duty.includes(f.duty)) && (!f.service || p.services.includes(f.service) || svcBy(S, f.service)?.group === p.group));
   const r = ranked(S, f as MatchReq, list);
   return <>
-    <PageHead title="Find a Professional" sub="Filter by profession, language, experience, locality and schedule. Our smart matching ranks profiles against your needs. Only first names are shown — personal details stay private." cr={[[null, "Find a Professional"]]} />
+    <PageHead title="Find a Professional" sub="Filter by profession, city, language, experience and schedule. Our smart matching ranks profiles against your needs. Only first names are shown — personal details stay private." cr={[[null, "Find a Professional"]]} />
     <section className="sec"><div className="container"><div className="dash" style={{ gridTemplateColumns: "280px 1fr" }}>
       <Form key={k} className="card pad side" style={{ padding: 18 }} onData={() => { }} onChange={form => setTimeout(() => setFP(readForm(form)), 0)}>
         <h4 style={{ display: "flex", gap: 8, alignItems: "center" }}><Ic n="search" s={18} /> Filters</h4>
         <Field name="group" label="Profession" type="select" opts={groupEntries().map(([g, G]) => [g, G.n])} value={f.group} placeholder="Any profession" />
         <SvcSelect name="service" label="Service" value={f.service} placeholder="Any service" />
-        <CityArea city={f.city} area={f.area} cityLabel="City" areaLabel="Locality" cityPlaceholder="Any city" areaPlaceholder="Any locality" />
+        <Field name="city" label="City" type="select" opts={cityOpts(S)} value={f.city} placeholder="Any city" />
         <Field name="duty" label="Duty schedule" type="select" opts={DUTY.map(d => [d.k, d.n])} value={f.duty} placeholder="Any schedule" />
         <Field name="lang" label="Language" type="select" opts={LANGS} value={f.lang} placeholder="Any language" />
         <Field name="exp" label="Minimum experience" type="select" opts={[["1", "1+ years"], ["3", "3+ years"], ["5", "5+ years"], ["10", "10+ years"]]} value={f.exp} placeholder="Any experience" />
@@ -173,11 +175,11 @@ export function ProView({ id }: { id: string }) {
   const avg = p.ratings.length ? (p.ratings.reduce((a, b) => a + b, 0) / p.ratings.length).toFixed(1) : null;
   const c = STAFF_COLOR[p.status];
   return <>
-    <PageHead title={`${p.name} — ${p.role}`} sub={`${p.exp} years of experience · ${p.area}, ${cityName(S, p.city)}`} cr={[["/find-professionals", "Professionals"], [null, p.name]]} />
+    <PageHead title={`${p.name} — ${p.role}`} sub={`${p.exp} years of experience · ${cityName(S, p.city)}`} cr={[["/find-professionals", "Professionals"], [null, p.name]]} />
     <section className="sec"><div className="container split"><div className="card pad">
       <div className="pro-top" style={{ marginBottom: 18 }}><Avatar p={p} size={96} /><div><div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><h2 style={{ margin: 0 }}>{p.name}</h2><DemoTag x={p} /></div><div className="muted">{p.role}</div><div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}><VerBadge p={p} /><span className="badge" style={{ background: c + "18", color: c }}>{availText(p)}</span>{avg && <span className="tag orange"><StarIc s={12} /> {avg}</span>}</div></div></div>
       <table className="sumtbl"><tbody>
-        <tr><td>Profession</td><td>{p.role}</td></tr><tr><td>Experience</td><td>{p.exp} years</td></tr><tr><td>Skills</td><td>{p.skills.join(", ")}</td></tr><tr><td>Languages</td><td>{p.langs.join(", ")}</td></tr><tr><td>Preferred hours</td><td>{p.hours}</td></tr><tr><td>Duty types</td><td>{p.duty.map(dutyName).join(", ")}</td></tr><tr><td>Available in</td><td>{p.area}, {cityName(S, p.city)}</td></tr>
+        <tr><td>Profession</td><td>{p.role}</td></tr><tr><td>Experience</td><td>{p.exp} years</td></tr><tr><td>Skills</td><td>{p.skills.join(", ")}</td></tr><tr><td>Languages</td><td>{p.langs.join(", ")}</td></tr><tr><td>Preferred hours</td><td>{p.hours}</td></tr><tr><td>Duty types</td><td>{p.duty.map(dutyName).join(", ")}</td></tr><tr><td>Available in</td><td>All areas of {cityName(S, p.city)}</td></tr>
         <tr><td>Services</td><td>{p.services.map((s, i) => <span key={s}>{i > 0 && ", "}<Link className="link" href={`/services/${s}`}>{svcName(S, s)}</Link></span>)}</td></tr>
       </tbody></table>
       {p.about && <p style={{ marginTop: 16 }}>{p.about}</p>}
@@ -185,7 +187,7 @@ export function ProView({ id }: { id: string }) {
       <ul className="stl">{VER_ITEMS.map(([k, l]) => { const v = p.ver?.[k] || "Not started"; return <li key={k} className={v === "Done" ? "done" : v === "In progress" ? "cur" : ""}><span className="sd">{v === "Done" ? <Ic n="check" s={14} sw={2.6} /> : v === "In progress" ? <Ic n="clock" s={14} /> : null}</span><div><b style={{ color: "var(--navy)" }}>{l}</b> <span className="muted small">— {v === "Done" ? "Completed" : v}</span></div></li>; })}</ul>
     </div><aside className="sticky"><div className="card pad"><h3>Interested in {p.name}?</h3><p className="muted small">Request an interview and our team will coordinate a convenient time.</p>
       <button className="btn btn-navy btn-block" onClick={() => openModal(`Request interview — ${p.name}`, <InterviewModal id={p.id} />)}><Ic n="interview" s={18} /> Request Interview</button>
-      <button className="btn btn-primary btn-block" style={{ marginTop: 8 }} onClick={() => startBooking({ service: p.services[0], city: p.city, area: p.area })}>Book this service</button>
+      <button className="btn btn-primary btn-block" style={{ marginTop: 8 }} onClick={() => startBooking({ service: p.services[0], city: p.city })}>Book this service</button>
       <div className="note info" style={{ marginTop: 14 }}><Ic n="lock" s={18} /><div className="small">Contact details and documents are kept private and shared only through our team.</div></div>
     </div></aside></div></section>
   </>;
@@ -200,7 +202,7 @@ export function AboutView() {
       <span className="eyebrow">Our mission</span><h2>Making household help safe, simple and fair</h2>
       <p>Hiring help at home is personal. You are letting someone into your family&apos;s daily life. We built {S.settings.brand} to make that decision easier with clear verification, proper interviews and honest communication at every step.</p>
       <p>For professionals, we offer steady work with families who value them, clear agreements on hours and duties, and support when things don&apos;t work out.</p>
-      <div className="grid g2" style={{ marginTop: 22 }}>{[["shield", "Transparency first", "We show what has been verified, and what hasn't yet."], ["heart", "Respect for workers", "Clear duties, agreed rest and fair treatment."], ["headset", "Real support", "A team that answers the phone."], ["map", "Local expertise", "Rooted in Gujarat's cities and neighbourhoods."]].map(([i, h, p]) => <div key={h} className="card why"><span className="wi"><Ic n={i} s={20} /></span><div><h4>{h}</h4><p>{p}</p></div></div>)}</div>
+      <div className="grid g2" style={{ marginTop: 22 }}>{[["shield", "Transparency first", "We show what has been verified, and what hasn't yet."], ["heart", "Respect for workers", "Clear duties, agreed rest and fair treatment."], ["headset", "Real support", "A team that answers the phone."], ["map", "Local expertise", "Rooted in Gujarat's cities."]].map(([i, h, p]) => <div key={h} className="card why"><span className="wi"><Ic n={i} s={20} /></span><div><h4>{h}</h4><p>{p}</p></div></div>)}</div>
     </div><div><Ph group="maid" cap="Family at home with a professional helper" ar="4/5" scene="family" style={{ borderRadius: 22 }} /></div></div></section>
     <section className="sec sec-white"><div className="container"><div className="sec-head"><span className="eyebrow">Our verification process</span><h2>Seven checks, shown openly</h2></div>
       <div className="grid g4">{VER_ITEMS.map(([k, l], i) => <div key={k} className="card why"><span className="wi"><Ic n={["doc", "id", "police", "users", "interview", "grad", "spark"][i]} s={20} /></span><div><h4>{l}</h4><p>Status visible on every public profile.</p></div></div>)}</div></div></section>
@@ -211,7 +213,7 @@ export function HowView() {
   return <>
     <PageHead title="How It Works" sub="A simple, transparent process from your first enquiry to your professional's first day." cr={[[null, "How It Works"]]} />
     <section className="sec"><div className="container"><Timeline /></div></section>
-    <section className="sec sec-white"><div className="container grid g2">{([["For families", ["Submit your requirement online, by phone or WhatsApp", "Get a call to clarify duties, hours and budget", "Receive shortlisted profiles with verification status", "Interview in person or by video", "Confirm, sign the service agreement and start", "Request a replacement if needed, as per policy"]], ["For professionals", ["Register online with your details and ID", "Complete verification, interview and skills check", "Get matched with families near your locality", "Interview with the family", "Join with clear duties, hours and salary agreed", "Update availability from your staff portal"]]] as [string, string[]][]).map(([h, l]) => <div key={h} className="card pad"><h3>{h}</h3><ul className="list-check">{l.map(x => <li key={x}><Ic n="check" s={18} sw={2.4} /><span>{x}</span></li>)}</ul></div>)}</div></section>
+    <section className="sec sec-white"><div className="container grid g2">{([["For families", ["Submit your requirement online, by phone or WhatsApp", "Get a call to clarify duties, hours and budget", "Receive shortlisted profiles with verification status", "Interview in person or by video", "Confirm, sign the service agreement and start", "Request a replacement if needed, as per policy"]], ["For professionals", ["Register online with your details and ID", "Complete verification, interview and skills check", "Get matched with families in your city", "Interview with the family", "Join with clear duties, hours and salary agreed", "Update availability from your staff portal"]]] as [string, string[]][]).map(([h, l]) => <div key={h} className="card pad"><h3>{h}</h3><ul className="list-check">{l.map(x => <li key={x}><Ic n="check" s={18} sw={2.4} /><span>{x}</span></li>)}</ul></div>)}</div></section>
     <CtaBlock />
   </>;
 }
@@ -230,7 +232,7 @@ export function PricingView() {
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Service</th><th>Category</th><th>Starting price</th><th></th></tr></thead><tbody>{activeSvcs(S).map(s => <tr key={s.slug}><td><Link className="link" href={`/services/${s.slug}`}>{s.name}</Link></td><td>{GROUPS[s.group].n}</td><td>{priceText(s) || <span className="muted">Quote on request</span>}</td><td style={{ textAlign: "right" }}><button className="btn btn-ghost btn-sm" onClick={() => startBooking({ service: s.slug })}>Get quote</button></td></tr>)}</tbody></table></div>
       <div className="grid g2" style={{ marginTop: 30 }}>
         <div className="card pad"><h4>What affects the price</h4><ul className="list-check small">{["Service type and skills required", "Duty type — hourly, part-time, full-time or live-in", "Working hours and number of tasks", "Household size and home size", "Professional's experience", "Locality and travel"].map(x => <li key={x}><Ic n="check" s={16} sw={2.4} />{x}</li>)}</ul></div>
-        <div className="card pad"><h4>Payments</h4><p className="small muted">Booking fees and invoices can be paid online with UPI, cards, net banking or wallets once Razorpay is connected. Monthly salaries are settled as agreed in your service agreement.</p><Link className="link" href="/cancellation-policy">Cancellation</Link> · <Link className="link" href="/refund-policy">Refund</Link> · <Link className="link" href="/replacement-policy">Replacement</Link></div>
+        <div className="card pad"><h4>Payments</h4><p className="small muted">Our team shares payment options with your quote. Monthly salaries are settled as agreed in your service agreement.</p><Link className="link" href="/cancellation-policy">Cancellation</Link> · <Link className="link" href="/refund-policy">Refund</Link> · <Link className="link" href="/replacement-policy">Replacement</Link></div>
       </div></div></section>
     <CtaBlock />
   </>;
@@ -238,24 +240,23 @@ export function PricingView() {
 export function LocationsView() {
   const { startBooking } = useStore();
   return <>
-    <PageHead title="Our Locations" sub="Choose your city to see local services and the localities we cover." cr={[[null, "Locations"]]} />
-    <section className="sec"><div className="container"><div className="note info" style={{ marginBottom: 26 }}><Ic n="clock" s={18} /><div><b>Service hours:</b> 24/7 in all cities, including Ahmedabad — day and night, all 7 days.</div></div><CityCards big /><div className="note info" style={{ marginTop: 26 }}><Ic n="map" s={18} /><div>Your city isn&apos;t listed? <button className="link" onClick={() => startBooking()}>Send an enquiry</button> — we&apos;re expanding.</div></div></div></section>
+    <PageHead title="Our Locations" sub="Choose your city to see local services. We are available in every area, 24/7." cr={[[null, "Locations"]]} />
+    <section className="sec"><div className="container"><div className="note info" style={{ marginBottom: 26 }}><Ic n="clock" s={18} /><div><b>Service hours:</b> 24/7 in all cities, including Ahmedabad — day and night, all 7 days.</div></div><CityCards /><div className="note info" style={{ marginTop: 26 }}><Ic n="map" s={18} /><div>Your city isn&apos;t listed? <button className="link" onClick={() => startBooking()}>Send an enquiry</button> — we&apos;re expanding.</div></div></div></section>
     <CtaBlock />
   </>;
 }
 export function CityView({ slug }: { slug: string }) {
   const { S, startBooking } = useStore();
   const c = cityBy(S, slug); if (!c || !c.active) return <NotFoundView />;
-  const pros = publicStaff(S).filter(p => p.city === slug);
+  const pros = publicStaff(S).filter(p => p.city === slug && !p.demo);
   const top = ["maid-service", "cook-service", "babysitter", "patient-care", "live-in-maid", "japa-maid", "elderly-care", "driver"].map(x => svcBy(S, x)).filter(s => s && s.active);
   return <>
-    <PageHead title={`Home Services in ${c.name}`} sub={`Verified maids, cooks, nannies, caregivers and drivers for families across ${c.name} — from ${c.areas[0] || c.name} to ${c.areas[c.areas.length - 1] || c.name}.`} cr={[["/locations", "Locations"], [null, c.name]]} />
+    <PageHead title={`Home Services in ${c.name}`} sub={`Verified maids, cooks, nannies, caregivers and drivers for families in all areas of ${c.name}.`} cr={[["/locations", "Locations"], [null, c.name]]} />
     <section className="sec"><div className="container split"><div>
       <div className="note info" style={{ marginBottom: 26 }}><Ic n="clock" s={18} /><div><b>Service hours in {c.name}:</b> {cityHours(slug)}</div></div>
       <h2>Popular services in {c.name}</h2>
       <div className="grid g2" style={{ marginBottom: 34 }}>{top.map(s => s && <Link key={s.slug} className="card why" href={landingSlug(s.slug, slug)}><span className="wi" style={{ background: GROUPS[s.group].g, color: "#fff" }}><Ic n={GROUPS[s.group].ic} s={20} /></span><div><h4>{s.name} in {c.name}</h4><p>{s.short}</p></div></Link>)}</div>
-      <h2>Areas we cover in {c.name}</h2><p className="muted">Click your locality to start a booking.</p>
-      <div className="chips" style={{ marginBottom: 34 }}>{c.areas.map(a => <button key={a} className="chip click" onClick={() => startBooking({ city: slug, area: a })}><Ic n="map" s={13} /> {a}</button>)}</div>
+      <div className="allarea"><span className="cs-ic"><Ic n="map" s={22} /></span><div><b>Available in all areas of {c.name}</b><p>Wherever you live in {c.name}, we can help — day or night.</p></div><button className="btn btn-primary" onClick={() => startBooking({ city: slug })}>Book Now <Ic n="arrow" s={16} /></button></div>
       <h2>Professionals in {c.name}</h2>
       {pros.length ? <div className="grid g2" style={{ marginBottom: 34 }}>{pros.map(p => <ProCard key={p.id} p={p} />)}</div> : <p className="muted" style={{ marginBottom: 34 }}>Listed profiles are being added for {c.name}. Submit your requirement and our team will shortlist professionals for you.</p>}
       <h2>All services in {c.name}</h2><div className="chips">{activeSvcs(S).map(s => <Link key={s.slug} className="chip click" href={landingSlug(s.slug, slug)}>{s.name}</Link>)}</div>
@@ -266,17 +267,17 @@ export function CityView({ slug }: { slug: string }) {
 export function CityServiceView({ svc, city }: { svc: string; city: string }) {
   const { S, startBooking } = useStore();
   const c = cityBy(S, city), s = svcBy(S, svc); if (!c || !s || !c.active || !s.active) return <NotFoundView />;
-  const pros = ranked(S, { service: svc, city }).filter(x => x.s >= 60).slice(0, 4);
+  const pros = ranked(S, { service: svc, city }).filter(x => x.s >= 60 && !x.p.demo).slice(0, 4);
   return <>
-    <PageHead title={`${s.name} in ${c.name}`} sub={`${s.short} Available across ${c.areas.slice(0, 5).join(", ")} and nearby localities in ${c.name}.`} cr={[["/locations", "Locations"], [`/locations/${city}`, c.name], [null, s.name]]} />
+    <PageHead title={`${s.name} in ${c.name}`} sub={`${s.short} Available in all areas of ${c.name}.`} cr={[["/locations", "Locations"], [`/locations/${city}`, c.name], [null, s.name]]} />
     <section className="sec"><div className="container split"><div>
       <div className="note info" style={{ marginBottom: 22 }}><Ic n="clock" s={18} /><div><b>{s.name} hours in {c.name}:</b> {cityHours(city)}</div></div>
       <Ph group={s.group} cap={`${s.cap} — ${c.name}`} ar="16/8" img={s.img} scene={sceneFor(s)} photo={photoKey(s)} sizes="(max-width: 960px) 100vw, 720px" style={{ borderRadius: 22 }} />
       <h2 style={{ marginTop: 28 }}>Why families in {c.name} book with us</h2>
-      <ul className="list-check" style={{ marginBottom: 28 }}>{[`Professionals living in or near ${c.areas.slice(0, 3).join(", ")} — shorter commutes, better punctuality.`, "Language match: Gujarati and Hindi speaking staff, with English where needed.", "Interview in person or on video before you confirm.", "Replacement assistance as per policy."].map(x => <li key={x}><Ic n="check" s={18} sw={2.4} /><span>{x}</span></li>)}</ul>
+      <ul className="list-check" style={{ marginBottom: 28 }}>{[`Service available in all areas of ${c.name}.`, "Language match: Gujarati and Hindi speaking staff, with English where needed.", "Interview in person or on video before you confirm.", "Replacement assistance as per policy."].map(x => <li key={x}><Ic n="check" s={18} sw={2.4} /><span>{x}</span></li>)}</ul>
       <h2>What&apos;s included</h2><ul className="list-check" style={{ marginBottom: 28 }}>{s.resp.map(r => <li key={r}><Ic n="check" s={18} sw={2.4} /><span>{r}</span></li>)}</ul>
       {pros.length > 0 && <><h2>{s.name} professionals in {c.name}</h2><div className="grid g2" style={{ marginBottom: 28 }}>{pros.map(x => <ProCard key={x.p.id} p={x.p} score={x.s} />)}</div></>}
-      <h2>Localities served</h2><div className="chips" style={{ marginBottom: 28 }}>{c.areas.map(a => <button key={a} className="chip click" onClick={() => startBooking({ service: svc, city, area: a })}>{s.name} in {a}</button>)}</div>
+      <div className="allarea"><span className="cs-ic"><Ic n="map" s={22} /></span><div><b>Available in all areas of {c.name}</b><p>Book {s.name.toLowerCase()} anywhere in {c.name} — day or night.</p></div><button className="btn btn-primary" onClick={() => startBooking({ service: svc, city })}>Book Now <Ic n="arrow" s={16} /></button></div>
       <h2>{s.name} in other cities</h2><div className="chips">{activeCities(S).filter(x => x.slug !== city).map(x => <Link key={x.slug} className="chip click" href={landingSlug(svc, x.slug)}>{x.name}</Link>)}</div>
       <h2 style={{ marginTop: 28 }}>FAQs</h2><FaqBlock list={serviceFaqs(`${s.name} in ${c.name}`, priceText(s))} />
       <p style={{ marginTop: 20 }}><Link className="link" href={`/services/${svc}`}>Full {s.name} details →</Link></p>

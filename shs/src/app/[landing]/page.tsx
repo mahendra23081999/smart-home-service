@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   
   const p = parse(landing); const s = p && SERVICES.find(x => x.slug === p.svc), c = p && CITIES.find(x => x.slug === p.city);
   if (!s || !c) return meta("Home services", "Home services in Gujarat", `/${landing}`, { noindex: true });
-  return meta(`${s.name} in ${c.name} — Verified Staff Near You`, `Smart Home Service provides verified ${s.name.toLowerCase()} in ${c.name}: ${c.areas.slice(0, 4).join(", ")} and nearby areas. Interview before you hire. Call +91 87990 56949.`, `/${landing}`);
+  return meta(`${s.name} in ${c.name} — Verified Staff Near You`, `Smart Home Service provides verified ${s.name.toLowerCase()} in all areas of ${c.name}, 24/7. Interview before you hire. Call +91 87990 56949.`, `/${landing}`);
 }
 
 export default async function Page({ params }: P) {
@@ -32,6 +32,7 @@ export default async function Page({ params }: P) {
   if (POL[landing]) return <PolicyView k={landing} />;
   const p = parse(landing); if (!p) notFound();
   const s = SERVICES.find(x => x.slug === p.svc), c = CITIES.find(x => x.slug === p.city);
+  
   return <>
     {s && c && <JsonLd data={[breadcrumbLd([["Locations", "/locations"], [c.name, `/locations/${c.slug}`], [s.name, `/${landing}`]]), serviceLd(s.name, s.short, `${c.name}, Gujarat, India`, `/${landing}`), faqLd(serviceFaqs(`${s.name} in ${c.name}`, ""))]} />}
     <CityServiceView svc={p.svc} city={p.city} />

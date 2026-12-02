@@ -102,7 +102,7 @@ function ManageBooking({ id }: { id: string }) {
     <div><table className="sumtbl small"><tbody>
       <tr><td>Customer</td><td>{b.name}<br />{b.phone}{b.email && <><br />{b.email}</>}</td></tr><tr><td>Address</td><td>{b.address || "—"}</td></tr>
       <tr><td>Service</td><td>{svcName(S, b.service)}{b.extra?.length ? " + " + b.extra.map(x => svcName(S, x)).join(", ") : ""}</td></tr>
-      <tr><td>Location</td><td>{b.area || "—"}, {cityName(S, b.city)} {b.pin}</td></tr><tr><td>Duty</td><td>{dutyName(b.duty)}</td></tr>
+      <tr><td>Location</td><td>{[b.area, cityName(S, b.city)].filter(Boolean).join(", ")} {b.pin}</td></tr><tr><td>Duty</td><td>{dutyName(b.duty)}</td></tr>
       <tr><td>Household</td><td>{b.family || "—"} · {b.home || "—"}</td></tr><tr><td>Needs</td><td>{b.resp || "—"}</td></tr>
       <tr><td>Prefs</td><td>{b.lang} · {b.expReq} yrs · {b.gender}</td></tr><tr><td>Schedule</td><td>{b.date ? fmtDate(b.date) : "—"} · {(b.days || []).join(", ")} {b.start ? b.start + "–" + b.end : ""}</td></tr>
       <tr><td>Notes</td><td>{b.notes || "—"}</td></tr><tr><td>Source</td><td>{b.source}{b.coupon ? " · coupon " + b.coupon : ""}</td></tr>

@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { activeCities, activeSvcs, cityName, cityOpts, dutyName, ranked, svcName, V } from "@/lib/utils";
 import { Ic, LogoMark, Wordmark } from "./art";
 import { mapsLink } from "@/lib/site";
-import { UrgentModal } from "./blocks";
+import { UrgentModal, WaIcon } from "./blocks";
 
 export const NAV: [string, string][] = [["/", "home"], ["/about-us", "about"], ["/services", "services"], ["/find-professionals", "find"], ["/locations", "locations"], ["/how-it-works", "how"], ["/pricing", "pricing"], ["/blog", "blog"], ["/contact-us", "contact"]];
 
@@ -19,23 +19,45 @@ function isActive(path: string, h: string) {
   return false;
 }
 
+function LangSelect() {
+  const { S, update } = useStore();
+  return <select className="lang-sel" aria-label="Language" value={S.lang} onChange={e => update(d => { d.lang = e.target.value; })}><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select>;
+}
+/** Slim one-line bar at the top. The full contact strip is at the bottom (ContactStrip). */
 export function Topbar() {
-  const { S, t, update, callNow, openWA, openModal } = useStore(); const s = S.settings;
-  const soc: [keyof typeof s, string][] = [["fb", "f"], ["ig", "ig"], ["li", "in"], ["yt", "yt"]];
+  const { S, t, callNow, openWA, openModal } = useStore(); const s = S.settings;
   return <div className="topbar"><div className="container">
     <div className="tb-group">
-      <button className="tb" onClick={callNow}><Ic n="phone" s={14} /> {s.phone || "+91 XXXXX XXXXX"}</button>
-      <button className="tb" onClick={() => openWA()}><Ic n="chat" s={14} /> WhatsApp</button>
-      <a className="hide-sm" href={`mailto:${s.email}`}><Ic n="mail" s={14} /> {s.email}</a>
-      <span className="tb-hours"><Ic n="clock" s={14} /> {s.hours}</span>
+      <button className="tb" onClick={callNow}><Ic n="phone" s={14} /> {s.phone}</button>
+      <button className="tb hide-sm" onClick={() => openWA()}><Ic n="chat" s={14} /> WhatsApp</button>
+      <span className="tb-hours hide-sm"><Ic n="clock" s={14} /> {s.hours}</span>
     </div>
     <div className="tb-group">
-      <span className="hide-sm"><Ic n="map" s={14} /> {s.availability}</span>
+      <span className="hide-md"><Ic n="map" s={14} /> {s.availability}</span>
       <button className="tb urgent-link" onClick={() => openModal("Urgent requirement", <UrgentModal />)}><Ic n="bolt" s={14} /> {t("urgent")}</button>
-      {soc.map(([k, l]) => s[k] ? <a key={k} className="soc hide-sm" href={String(s[k])} target="_blank" rel="noopener noreferrer" aria-label={k}>{l}</a> : <span key={k} className="soc hide-sm" title="Add link in Admin → Settings">{l}</span>)}
-      <select className="lang-sel" aria-label="Language" value={S.lang} onChange={e => update(d => { d.lang = e.target.value; })}><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select>
+      <LangSelect />
     </div>
   </div></div>;
+}
+/** Contact strip shown at the bottom of every page, above the footer. */
+function ContactStrip() {
+  const { S, t, startBooking, callNow, openWA, openModal } = useStore(); const s = S.settings;
+  const soc = ([["fb", "f", "Facebook"], ["ig", "ig", "Instagram"], ["li", "in", "LinkedIn"], ["yt", "yt", "YouTube"]] as const).filter(([k]) => s[k]);
+  return <section className="cstrip" aria-label="Contact us"><div className="container">
+    <div className="cs-grid">
+      <button className="cs-item" onClick={callNow}><span className="cs-ic"><Ic n="phone" s={20} /></span><span><small>Call us</small><b>{s.phone}</b></span></button>
+      <button className="cs-item" onClick={() => openWA()}><span className="cs-ic wa"><WaIcon s={20} /></span><span><small>WhatsApp</small><b>Chat with us</b></span></button>
+      <a className="cs-item" href={`mailto:${s.email}`}><span className="cs-ic"><Ic n="mail" s={20} /></span><span><small>Email</small><b>{s.email}</b></span></a>
+      <div className="cs-item"><span className="cs-ic gold"><Ic n="clock" s={20} /></span><span><small>Working hours</small><b>{s.hours}</b></span></div>
+    </div>
+    <div className="cs-foot">
+      <span className="cs-avail"><Ic n="map" s={16} /> {s.availability}</span>
+      <button className="tb urgent-link" onClick={() => openModal("Urgent requirement", <UrgentModal />)}><Ic n="bolt" s={16} /> {t("urgent")}</button>
+      {soc.map(([k, l, n]) => <a key={k} className="soc" href={String(s[k])} target="_blank" rel="noopener noreferrer" aria-label={n}>{l}</a>)}
+      <LangSelect />
+      <button className="btn btn-primary cs-book" onClick={() => startBooking()}>{t("bookNow")} <Ic n="arrow" s={16} /></button>
+    </div>
+  </div></section>;
 }
 
 export function Nav() {
@@ -46,9 +68,9 @@ export function Nav() {
   return <>
     <header className="nav"><div className="container">
       <Link className="logo" href="/" aria-label={`${S.settings.brand} home`}><LogoMark size={42} /><span><Wordmark brand={S.settings.brand} /><small>Home services you can trust</small></span></Link>
-      <nav className="nav-links" aria-label="Main">{NAV.map(([h, k]) => <Link key={h} href={h} className={isActive(path, h) ? "active" : ""}>{t(k)}</Link>)}</nav>
+      <nav className="nav-links" aria-label="Main">{NAV.filter(([h]) => h !== "/how-it-works" && h !== "/blog").map(([h, k]) => <Link key={h} href={h} className={isActive(path, h) ? "active" : ""}>{t(k)}</Link>)}</nav>
       <button className="hamb" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}><Ic n="menu" s={22} /></button>
-      <div className="nav-cta">{acct}<button className="btn btn-primary btn-sm" onClick={() => startBooking()}>{t("book")}</button></div>
+      <div className="nav-cta">{acct}<button className="btn btn-primary btn-sm" onClick={() => startBooking()}>{t("bookNow")}</button></div>
     </div></header>
     <div className={"mmenu" + (menuOpen ? " open" : "")} onClick={e => { if (e.target === e.currentTarget) setMenuOpen(false); }}>
       <div className="panel" role="dialog" aria-label="Menu">
@@ -68,7 +90,7 @@ export function Nav() {
 
 export function Footer() {
   const { S, update, toast, callNow, openWA } = useStore(); const s = S.settings;
-  return <footer className="site"><div className="container"><div className="fgrid">
+  return <><ContactStrip /><footer className="site"><div className="container"><div className="fgrid">
     <div><Link className="logo" href="/"><LogoMark size={42} /><span><Wordmark brand={s.brand} /></span></Link>
       <p style={{ marginTop: 14 }}>A home-services platform connecting families across Gujarat with interviewed, reference-checked domestic professionals — maids, cooks, nannies, caregivers and drivers.</p>
       <form className="news" onSubmit={e => { e.preventDefault(); const f = e.currentTarget; const v = (f.elements.namedItem("nl") as HTMLInputElement).value.trim(); if (!V.emailReq(v)) { toast("Please enter a valid email."); return; } update(d => { if (!d.subscribers.find(x => x.email === v)) d.subscribers.push({ email: v, at: new Date().toISOString() }); }); f.reset(); toast("Subscribed — thank you!"); }}>
@@ -76,7 +98,7 @@ export function Footer() {
       </form></div>
     <div><h4>Services</h4><ul>{activeSvcs(S).slice(0, 11).map(x => <li key={x.slug}><Link href={`/services/${x.slug}`}>{x.name}</Link></li>)}<li><Link href="/services" style={{ color: "var(--orange)" }}>View all services →</Link></li></ul></div>
     <div><h4>Cities</h4><ul>{activeCities(S).map(c => <li key={c.slug}><Link href={`/locations/${c.slug}`}>Home services in {c.name}</Link></li>)}</ul></div>
-    <div><h4>Quick Links</h4><ul>{([["/about-us", "About Us"], ["/how-it-works", "How It Works"], ["/find-professionals", "Find a Professional"], ["/pricing", "Pricing / Plans"], ["/track", "Track Booking"], ["/staff-registration", "Join as a Professional"], ["/staff-portal", "Staff Login"], ["/blog", "Blog"], ["/admin", "Admin Panel"]] as const).map(([h, l]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul></div>
+    <div><h4>Quick Links</h4><ul>{([["/about-us", "About Us"], ["/how-it-works", "How It Works"], ["/find-professionals", "Find a Professional"], ["/pricing", "Pricing / Plans"], ["/track", "Track Booking"], ["/staff-registration", "Join as a Professional"], ["/staff-portal", "Staff Login"], ["/blog", "Blog"]] as const).map(([h, l]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul></div>
     <div><h4>Contact</h4><ul>
       <li><button className="tb" onClick={callNow}><Ic n="phone" s={15} /> {s.phone || "+91 XXXXX XXXXX"}</button></li>
       <li><button className="tb" onClick={() => openWA()}><Ic n="chat" s={15} /> WhatsApp us</button></li>
@@ -86,7 +108,7 @@ export function Footer() {
     </ul></div>
   </div>
     <div className="fbottom"><span>© {new Date().getFullYear()} {s.brand}. All rights reserved.</span><div className="links"><Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms-and-conditions">Terms & Conditions</Link><Link href="/cancellation-policy">Cancellation Policy</Link><Link href="/replacement-policy">Replacement Policy</Link><Link href="/refund-policy">Refund Policy</Link></div></div>
-  </div></footer>;
+  </div></footer></>;
 }
 
 export function Floating() {
@@ -94,7 +116,7 @@ export function Floating() {
   return <>
     <button className="fab fab-chat" onClick={() => setChatOpen(!chatOpen)} aria-label="Open enquiry assistant"><Ic n="chat" s={26} /></button>
     <button className="fab fab-wa" onClick={() => openWA()} aria-label="Chat on WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.25.69-1.44 1.32-2 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-3.99-4.74-4.18-.14-.18-1.13-1.5-1.13-2.86 0-1.36.71-2.03.97-2.31.25-.28.55-.35.73-.35l.53.01c.17.01.4-.06.62.47.25.6.85 2.07.92 2.22.07.15.12.32.02.51-.1.18-.15.3-.3.46-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.73.82 2.03.97.3.15.49.22.56.35.07.12.07.72-.18 1.41z" /></svg></button>
-    <div className="mbar"><button className="btn btn-wa" onClick={() => openWA()}>WhatsApp</button><button className="btn btn-primary" onClick={() => startBooking()}>{t("book")}</button><button className="btn btn-ghost" onClick={callNow}><Ic n="phone" s={16} /> Call</button></div>
+    <div className="mbar"><button className="btn btn-wa" onClick={() => openWA()}>WhatsApp</button><button className="btn btn-primary" onClick={() => startBooking()}>{t("bookNow")}</button><button className="btn btn-ghost" onClick={callNow}><Ic n="phone" s={16} /> Call</button></div>
     <Chat />
   </>;
 }
@@ -129,7 +151,7 @@ function Chat() {
       {qr.length > 0 && <div className="qr">{qr.map(([v, l]) => <button key={v} onClick={() => pick(v, l)}>{l}</button>)}</div>}
       {step === 4 && <div className="qr"><button onClick={() => { setChatOpen(false); startBooking({ service: d.service, city: d.city, duty: d.duty, source: "Assistant" }); }}>Yes, continue booking</button><button onClick={() => openWA(`Hi, I need ${svcName(S, d.service)} (${dutyName(d.duty)}) in ${cityName(S, d.city)}.`)}>Send on WhatsApp</button><button onClick={restart}>Start over</button></div>}
     </div>
-    <div style={{ padding: "8px 14px", fontSize: 11, color: "var(--muted)", borderTop: "1px solid var(--line)" }}>Guided assistant. Free-text AI chat can be connected later.</div>
+    <div style={{ padding: "8px 14px", fontSize: 11, color: "var(--muted)", borderTop: "1px solid var(--line)" }}>Prefer to talk? Call or WhatsApp us any time, 24/7.</div>
   </div>;
 }
 

@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { DUTY, GROUPS, LANGS, today, type Group } from "@/lib/data";
 import { useStore, type Pref } from "@/lib/store";
-import { activeSvcs, cityBy, cityName, dutyName, fmtDate, inr, normPhone, priceText, readForm, svcBy, svcName, V } from "@/lib/utils";
+import { activeSvcs, cityBy, cityName, cityOpts, dutyName, fmtDate, inr, normPhone, priceText, readForm, svcBy, svcName, V } from "@/lib/utils";
 import { Ic } from "@/components/art";
-import { BookingStatusCard, CityArea, Field, FieldWrap, Form, PageHead, SuccessBody, type Errs } from "@/components/blocks";
+import { BookingStatusCard, Field, FieldWrap, Form, PageHead, SuccessBody, type Errs } from "@/components/blocks";
 
 const WZ = ["Service", "Location", "Duty", "Requirements", "Schedule", "Your details", "Review"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function BookView() {
-  const { S, BK, setBK, toast, update, createBooking, openModal, closeModal, openWA } = useStore();
+  const { S, BK, setBK, toast, createBooking, openWA } = useStore();
   const ref = useRef<HTMLFormElement>(null);
   // Leaving the page after a successful booking resets the wizard for next time.
   useEffect(() => () => setBK(b => b.done ? { step: 1, d: {}, done: null } : b), [setBK]);
@@ -27,7 +27,7 @@ export function BookView() {
   const onData = (f: Record<string, unknown>): Errs | void => {
     const n: Pref = { ...d, ...(f as Pref) }; const er: Errs = {};
     if (st === 1 && !n.service) er.service = 1;
-    if (st === 2) { if (!n.city) er.city = 1; if (!n.area) er.area = 1; if (!V.pin(n.pin || "")) er.pin = 1; }
+    if (st === 2) { if (!n.city) er.city = 1; if (!V.pin(n.pin || "")) er.pin = 1; }
     if (st === 3 && !n.duty) er.duty = 1;
     if (st === 4) { if (!n.family) er.family = 1; if (!n.home) er.home = 1; if ((n.resp || "").trim().length < 10) er.resp = 1; }
     if (st === 5) { if (!n.date || n.date < today()) er.date = 1; if (!(n.days || []).length) er.days = 1; if (n.duty !== "live-in") { if (!n.start) er.start = 1; if (!n.end || n.end <= (n.start || "")) er.end = 1; } }
@@ -39,14 +39,6 @@ export function BookView() {
     setBK(() => ({ step: 1, d: {}, done: b })); window.scrollTo({ top: 0 });
   };
 
-  const otherArea = () => openModal("Enter your area", <Form onData={f => {
-    const v = String(f.oa || "").trim(); if (v.length < 2) return { oa: 1 };
-    const city = (ref.current?.querySelector("[name=city]") as HTMLSelectElement | null)?.value || d.city || "";
-    if (!city) { toast("Select your city first."); return; }
-    update(s => { const c = s.cities.find(x => x.slug === city); if (c && !c.areas.includes(v)) c.areas.push(v); });
-    setBK(b => ({ ...b, d: { ...b.d, ...collect(), city, area: v } })); closeModal();
-  }}><Field name="oa" label="Area / locality name" err="Enter at least 2 characters" /><button className="btn btn-primary btn-block">Use this area</button></Form>);
-
   let body: React.ReactNode = null;
   if (st === 1) body = <>
     <h2>What service do you need?</h2><p className="muted">Pick the main service. You can add more below.</p>
@@ -55,10 +47,9 @@ export function BookView() {
     {d.service && <><h4 style={{ marginTop: 22 }}>Add another service (optional)</h4><div className="chips">{activeSvcs(S).filter(s => s.slug !== d.service).map(s => { const on = (d.extra || []).includes(s.slug); return <button type="button" key={s.slug} className="chip click" style={on ? { background: "var(--green-l)", borderColor: "var(--green)", color: "var(--gold-text)" } : undefined} onClick={() => setD({ extra: on ? (d.extra || []).filter(x => x !== s.slug) : [...(d.extra || []), s.slug] })}>{on ? "✓ " : "+ "}{s.name}</button>; })}</div></>}
   </>;
   if (st === 2) body = <>
-    <h2>Where do you need help?</h2><p className="muted">We use this to match professionals near you.</p>
-    <CityArea key={(d.city || "") + (d.area || "")} city={d.city} area={d.area} req cityErr="Select your city" areaErr="Select your area" />
-    <Field name="pin" label="PIN code" value={d.pin} ph="6-digit PIN" inputMode="numeric" maxLength={6} err="Enter a valid 6-digit PIN code" hint="Optional, helps us confirm coverage." />
-    <p className="small muted">Area not listed? <button type="button" className="link" onClick={otherArea}>Enter it manually</button></p>
+    <h2>Where do you need help?</h2><p className="muted">We are available in all areas of every city listed here.</p>
+    <Field name="city" label="City" type="select" opts={cityOpts(S)} value={d.city} req err="Select your city" placeholder="Select your city" />
+    <Field name="pin" label="PIN code" value={d.pin} ph="6-digit PIN" inputMode="numeric" maxLength={6} err="Enter a valid 6-digit PIN code" hint="Optional." />
   </>;
   if (st === 3) body = <>
     <h2>Choose a duty type</h2><p className="muted">Not sure? Pick the closest — we&apos;ll help you decide on the call.</p>
@@ -89,7 +80,7 @@ export function BookView() {
     <h2>Review & submit</h2>
     <table className="sumtbl"><tbody>
       <tr><td>Service</td><td><b>{svcName(S, d.service)}</b>{(d.extra || []).length > 0 && <><br /><span className="muted small">+ {(d.extra || []).map(x => svcName(S, x)).join(", ")}</span></>}</td></tr>
-      <tr><td>Location</td><td>{d.area}, {cityName(S, d.city)}{d.pin ? " – " + d.pin : ""}</td></tr>
+      <tr><td>Location</td><td>{cityName(S, d.city)}{d.pin ? " – " + d.pin : ""}</td></tr>
       <tr><td>Duty type</td><td>{dutyName(d.duty)}</td></tr>
       <tr><td>Household</td><td>{d.family} members · {d.home}</td></tr>
       <tr><td>Responsibilities</td><td>{d.resp}</td></tr>

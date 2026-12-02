@@ -131,7 +131,7 @@ export function ProCard({ p, score }: { p: Staff; score?: number | null }) {
     <div className="pro-top"><Avatar p={p} /><div style={{ minWidth: 0 }}><div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><h3>{p.name}</h3><DemoTag x={p} />{score != null && <span className="match">{score}% match</span>}</div><div className="muted small">{p.role} · {p.exp} yrs exp.</div></div></div>
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><VerBadge p={p} /><span className="badge" style={{ background: c + "18", color: c }}>{availText(p)}</span></div>
     <div className="chips">{p.skills.slice(0, 4).map(x => <span key={x} className="chip">{x}</span>)}</div>
-    <div className="pro-meta"><span><Ic n="chat" s={14} />{p.langs.join(", ")}</span><span><Ic n="map" s={14} />{p.area}, {cityName(S, p.city)}</span><span style={{ gridColumn: "1/-1" }}><Ic n="clock" s={14} />{p.hours}</span></div>
+    <div className="pro-meta"><span><Ic n="chat" s={14} />{p.langs.join(", ")}</span><span><Ic n="map" s={14} />{cityName(S, p.city)}</span><span style={{ gridColumn: "1/-1" }}><Ic n="clock" s={14} />{p.hours}</span></div>
     <div className="pro-actions"><Link className="btn btn-ghost btn-sm" href={`/professionals/${p.id}`}>View Profile</Link><button className="btn btn-navy btn-sm" onClick={() => openModal(`Request interview — ${p.name}`, <InterviewModal id={p.id} />)}>Request Interview</button></div>
   </article>;
 }
@@ -149,7 +149,7 @@ export function ReviewCards({ list }: { list: Review[] }) {
 }
 export function CtaBlock() {
   const { S, t, startBooking, openWA } = useStore();
-  return <section className="sec-tight"><div className="container"><div className="cta reveal"><div><h2>{S.content.ctaT}</h2><p>{S.content.ctaS}</p></div><div className="btns"><button className="btn btn-primary" onClick={() => startBooking()}>{t("book")} <Ic n="arrow" s={16} /></button><button className="btn btn-wa" onClick={() => openWA()}>Chat on WhatsApp</button></div></div></div></section>;
+  return <section className="sec-tight"><div className="container"><div className="cta reveal"><div><h2>{S.content.ctaT}</h2><p>{S.content.ctaS}</p></div><div className="btns"><button className="btn btn-primary" onClick={() => startBooking()}>{t("bookNow")} <Ic n="arrow" s={16} /></button><button className="btn btn-wa" onClick={() => openWA()}>Chat on WhatsApp</button></div></div></div></section>;
 }
 
 /* ================= Enquiries ================= */
@@ -198,7 +198,7 @@ export function SuccessBody({ b, full }: { b: Booking; full?: boolean }) {
       <li><Ic n="phone" s={16} />We&apos;ll confirm your needs with you on {b.phone} and share suitable profiles.</li>
       <li><Ic n="check" s={16} sw={2.4} />Keep your booking ID to track progress.</li>
     </ul>
-    {r.length > 0 && <><h4 style={{ marginTop: 6 }}>Suggested matches (smart matching)</h4><div className={"grid" + (full ? " g2" : "")} style={{ gap: 12 }}>{r.map(x => <div key={x.p.id} className="card" style={{ padding: 12, display: "flex", gap: 12, alignItems: "center" }}><Avatar p={x.p} size={48} /><div style={{ flex: 1, minWidth: 0 }}><b style={{ color: "var(--navy)" }}>{x.p.name}</b> <DemoTag x={x.p} /><div className="muted small">{x.p.role} · {x.p.exp} yrs · {x.p.area}</div></div><span className="match">{x.s}%</span></div>)}</div></>}
+    {r.length > 0 && <><h4 style={{ marginTop: 6 }}>Suggested matches (smart matching)</h4><div className={"grid" + (full ? " g2" : "")} style={{ gap: 12 }}>{r.map(x => <div key={x.p.id} className="card" style={{ padding: 12, display: "flex", gap: 12, alignItems: "center" }}><Avatar p={x.p} size={48} /><div style={{ flex: 1, minWidth: 0 }}><b style={{ color: "var(--navy)" }}>{x.p.name}</b> <DemoTag x={x.p} /><div className="muted small">{x.p.role} · {x.p.exp} yrs · {cityName(S, x.p.city)}</div></div><span className="match">{x.s}%</span></div>)}</div></>}
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 20 }}>
       <button className="btn btn-navy" onClick={() => { closeModal(); go(`/track?id=${encodeURIComponent(b.id)}&phone=${b.phone}`); }}>Track status</button>
       {S.user ? <button className="btn btn-ghost" onClick={() => { closeModal(); go("/dashboard"); }}>My dashboard</button> : <button className="btn btn-ghost" onClick={() => { closeModal(); go("/login"); }}>Create account to track</button>}
@@ -214,7 +214,7 @@ export function BookingStatusCard({ b, actions }: { b: Booking; actions?: ReactN
     <div className="h-sec"><div><span className="muted small">Booking ID</span><h3 style={{ margin: 0 }}>{b.id} <DemoTag x={b} /></h3></div><Badge st={b.status} /></div>
     <table className="sumtbl small" style={{ marginBottom: 18 }}><tbody>
       <tr><td>Service</td><td>{svcName(S, b.service)}{b.extra?.length ? " + " + b.extra.map(x => svcName(S, x)).join(", ") : ""}</td></tr>
-      <tr><td>Location</td><td>{b.area || "—"}, {cityName(S, b.city)}</td></tr>
+      <tr><td>Location</td><td>{[b.area, cityName(S, b.city)].filter(Boolean).join(", ")}</td></tr>
       <tr><td>Duty</td><td>{dutyName(b.duty)}</td></tr>
       <tr><td>Created</td><td>{fmtDT(b.created)}</td></tr>
       {b.interviewAt && <tr><td>Interview</td><td>{fmtDT(b.interviewAt)}</td></tr>}
@@ -232,10 +232,10 @@ export function InterviewModal({ id }: { id: string }) {
   if (!p) return null;
   return <Form onData={d => {
     const er: Errs = {}; if (!V.name(d.name)) er.name = 1; if (!V.phone(d.phone)) er.phone = 1; if (!d.date) er.date = 1; if (Object.keys(er).length) return er;
-    const b = createBooking({ service: p.services[0], city: p.city, area: p.area, name: d.name.trim(), phone: normPhone(d.phone), notes: `Interview requested with ${p.name} (${p.id}) — ${d.mode} on ${d.date}. ${d.notes || ""}`, shortlist: [p.id], source: "Interview request", interviewPref: d.date });
+    const b = createBooking({ service: p.services[0], city: p.city, name: d.name.trim(), phone: normPhone(d.phone), notes: `Interview requested with ${p.name} (${p.id}) — ${d.mode} on ${d.date}. ${d.notes || ""}`, shortlist: [p.id], source: "Interview request", interviewPref: d.date });
     openModal("Interview requested", <SuccessBody b={b} />);
   }}>
-    <p className="muted small">{p.role} · {p.exp} yrs · {p.area}, {cityName(S, p.city)}</p>
+    <p className="muted small">{p.role} · {p.exp} yrs · {cityName(S, p.city)}</p>
     <div className="frow"><Field name="name" label="Your name" req value={S.user?.name} err="Enter your name" /><Field name="phone" label="Mobile number" type="tel" req value={S.user?.phone} err="Enter a valid 10-digit mobile number" /></div>
     <div className="frow"><Field name="date" label="Preferred date" type="date" req min={today()} err="Choose a date" /><Field name="mode" label="Interview mode" type="select" opts={["In person", "Video call", "Phone call"]} value="In person" placeholder={false} /></div>
     <Field name="notes" label="Anything we should know?" type="textarea" ph="Working hours, duties, start date…" />

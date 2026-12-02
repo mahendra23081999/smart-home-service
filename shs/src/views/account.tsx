@@ -3,9 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { DUTY, LANGS, ST_COLOR, STAFF_COLOR, VER_ITEMS, emptyVer, uid, today, type Booking } from "@/lib/data";
 import { useStore } from "@/lib/store";
-import { activeSvcs, cityName, dutyName, fmtDate, fmtDT, inr, normPhone, otp, svcBy, svcName, V } from "@/lib/utils";
+import { activeSvcs, cityName, cityOpts, dutyName, fmtDate, fmtDT, inr, normPhone, otp, svcBy, svcName, V } from "@/lib/utils";
 import { Ic, StarIc } from "@/components/art";
-import { Badge, BookingStatusCard, CityArea, Field, FieldWrap, Form, Loading, PageHead, ProCard, Stars, type Errs } from "@/components/blocks";
+import { Badge, BookingStatusCard, Field, FieldWrap, Form, Loading, PageHead, ProCard, Stars, type Errs } from "@/components/blocks";
 
 export const copyText = (t: string, toast: (m: string) => void) => { try { navigator.clipboard.writeText(t).then(() => toast("Copied"), () => toast("Copy not available — select and copy manually.")); } catch { toast("Copy not available — select and copy manually."); } };
 
@@ -154,7 +154,7 @@ export function StaffRegView() {
         <h3>Personal details</h3>
         <div className="frow"><Field name="name" label="Full name" req err="Enter your full name" /><Field name="photo" label="Profile photograph" type="file" accept="image/*" hint="Clear face photo, plain background" /></div>
         <div className="frow3"><Field name="age" label="Age" type="number" min={18} max={70} req err="You must be 18 or older" hint="Must be 18+" /><Field name="gender" label="Gender" type="select" opts={["Female", "Male", "Other", "Prefer not to say"]} /><Field name="phone" label="Mobile number" type="tel" req err="Enter a valid 10-digit mobile number" /></div>
-        <div className="frow"><CityArea cityLabel="Current city" areaLabel="Preferred locality" req cityErr="Select your city" /></div>
+        <Field name="city" label="Current city" type="select" opts={cityOpts(S)} req err="Select your city" placeholder="Select your city" />
         <Field name="paddr" label="Permanent address" type="textarea" req err="Enter your permanent address" />
         <h3 style={{ marginTop: 10 }}>Work details</h3>
         <div className="frow"><Field name="service" label="Preferred job category" type="select" opts={activeSvcs(S).map(s => [s.slug, s.name])} req err="Choose a job category" /><Field name="exp" label="Work experience (years)" type="number" min={0} max={50} req err="Enter years of experience" /></div>
@@ -206,7 +206,7 @@ export function StaffPortalView() {
       <div className="card pad" style={{ marginBottom: 18 }}><div className="h-sec"><h3>Your status</h3><Badge st={p.status} map={STAFF_COLOR} /></div>
         {live ? <><p className="muted small">Update your availability so our team knows when to share your profile.</p><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className={"btn " + (p.status === "Available" ? "btn-green" : "btn-ghost")} onClick={() => avail("Available")}>Available</button><button className={"btn " + (p.status === "Unavailable" ? "btn-navy" : "btn-ghost")} onClick={() => avail("Unavailable")}>Unavailable</button></div></> : <p className="muted small">Availability can be updated once your profile is approved.</p>}</div>
       <div className="kpis"><div className="card kpi"><span><Ic n="brief" s={15} /> Assignments</span><b>{jobs.length}</b></div><div className="card kpi"><span><Ic n="check" s={15} /> Completed</span><b>{jobs.filter(j => j.status === "Completed").length}</b></div><div className="card kpi"><span><Ic n="rupee" s={15} /> Fees recorded</span><b>{inr(earned)}</b></div></div>
-      <div className="card pad"><h3>Assigned work</h3>{jobs.length ? jobs.map(b => <div key={b.id} style={{ padding: "12px 0", borderBottom: "1px solid var(--line)" }}><div className="h-sec" style={{ margin: 0 }}><b style={{ color: "var(--navy)" }}>{svcName(S, b.service)}</b><Badge st={b.status} /></div><div className="small muted">{b.area}, {cityName(S, b.city)} · {dutyName(b.duty)} · from {fmtDate(b.date)}{b.start ? ` · ${b.start}–${b.end}` : ""}</div><div className="small">Customer contact is shared by our team before joining.</div></div>) : <p className="muted">No assignments yet.</p>}</div>
+      <div className="card pad"><h3>Assigned work</h3>{jobs.length ? jobs.map(b => <div key={b.id} style={{ padding: "12px 0", borderBottom: "1px solid var(--line)" }}><div className="h-sec" style={{ margin: 0 }}><b style={{ color: "var(--navy)" }}>{svcName(S, b.service)}</b><Badge st={b.status} /></div><div className="small muted">{[b.area, cityName(S, b.city)].filter(Boolean).join(", ")} · {dutyName(b.duty)} · from {fmtDate(b.date)}{b.start ? ` · ${b.start}–${b.end}` : ""}</div><div className="small">Customer contact is shared by our team before joining.</div></div>) : <p className="muted">No assignments yet.</p>}</div>
     </div><aside className="sticky"><div className="card pad"><h4>Verification progress</h4><ul className="stl">{VER_ITEMS.map(([k, l]) => { const v = p.ver[k]; return <li key={k} className={v === "Done" ? "done" : v === "In progress" ? "cur" : ""}><span className="sd">{v === "Done" ? <Ic n="check" s={14} sw={2.6} /> : null}</span><div className="small"><b>{l}</b> — {v}</div></li>; })}</ul>
       <button className="btn btn-ghost btn-block" style={{ marginTop: 12 }} onClick={() => update(s => { s.staffUser = null; })}><Ic n="logout" s={16} /> Log out</button></div></aside></div></section>
   </>;

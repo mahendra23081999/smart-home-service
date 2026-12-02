@@ -76,7 +76,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const staff = (d.staff || base.staff).map(p => p.city === "surat" ? { ...p, city: "ahmedabad", area: "Satellite" } : p);
           const bookings = (d.bookings || base.bookings).map(b => b.city === "surat" ? { ...b, city: "ahmedabad", area: "Satellite" } : b);
           if (st.availability === "Serving 10 cities across Gujarat") st.availability = base.settings.availability;
-          setS({ ...base, ...d, services, plans, cities, staff, bookings, settings: st });
+          // Text saved by older versions: the banner button is now "Book Now" and areas are no longer listed.
+          const oldCta = ["Book a Service", "Book a Maid", "Hire a Cook", "Find a Nanny", "Book Elder Care", "Hire a Driver"];
+          const slides = (d.slides || base.slides).map(x => oldCta.includes(x.cta) ? { ...x, cta: "Book Now" } : x);
+          const faqs = (d.faqs || base.faqs).map(f => ({ ...f, a: f.a.replace("Availability varies by locality — enter your area when booking.", "We are available in all areas of these cities.").replace("subject to staff availability in your area.", "subject to staff availability.") }));
+          if (st.urgentNote.endsWith("staff availability in your locality.")) st.urgentNote = base.settings.urgentNote;
+          setS({ ...base, ...d, services, plans, cities, staff, bookings, slides, faqs, settings: st });
         }
       }
     } catch { /* ignore */ }
