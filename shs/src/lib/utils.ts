@@ -30,6 +30,8 @@ export const sceneFor = (s?: { scene?: string; slug?: string; group?: string }) 
 
 /** Each service has its own photo (PHOTOS in lib/data.ts); new services fall back to their group's photo. */
 export const photoKey = (s?: { slug?: string; group?: string; scene?: string }) => (s?.slug && PHOTOS[s.slug] ? s.slug : sceneFor(s));
+/** Optional second photo shown beside the service photo (photos.json key `<slug>--alt`, e.g. maid boy / male chef). */
+export const photoAlt = (s?: { slug?: string }) => (s?.slug && PHOTOS[`${s.slug}--alt`] ? `${s.slug}--alt` : undefined);
 
 export const verCount = (p: Staff) => VER_ITEMS.filter(([k]) => p.ver?.[k] === "Done").length;
 export const availText = (p: Staff) => p.status === "Available" ? "Available now" : p.status === "Assigned" ? "Currently assigned" : p.status;

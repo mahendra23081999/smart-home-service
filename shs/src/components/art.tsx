@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import { GROUPS, PHOTOS, type Group } from "@/lib/data";
 import { sceneFor } from "@/lib/utils";
@@ -185,10 +185,26 @@ export function Photo({ k, alt, sizes = "(max-width: 640px) 100vw, (max-width: 1
 export const PhotoCredit = ({ k }: { k: string }) => { const P = PHOTOS[k]; return P?.page ? <a className="credit" href={P.page} target="_blank" rel="noopener noreferrer">Representative photo · {P.by} / {P.source}</a> : null; };
 
 /** Image slot: admin-uploaded photo → site photo → illustration (or icon). */
-export function Ph({ group, cap, ar = "4/3", icon, img, scene, photo, style, sizes }: { group?: Group | string; cap: string; ar?: string; icon?: string; img?: string; scene?: string; photo?: string; style?: CSSProperties; sizes?: string }) {
+export function Ph({ group, cap, ar = "4/3", icon, img, scene, photo, photo2, style, sizes }: { group?: Group | string; cap: string; ar?: string; icon?: string; img?: string; scene?: string; photo?: string; photo2?: string; style?: CSSProperties; sizes?: string }) {
   const G = GROUPS[(group as Group)] || GROUPS.maid;
   if (img) return <div className="ph" style={{ ...cssv({ "--ar": ar }), ...style }}><img src={img} alt={cap} loading="lazy" /></div>;
   if (icon && !scene && !photo) return <div className="ph" style={{ ...cssv({ "--g": G.g, "--ar": ar }), ...style }} role="img" aria-label={cap}><Ic n={icon} s={64} sw={1.3} /><span className="cap">{cap}</span></div>;
   const sc = scene || sceneFor({ group: group as string });
-  return <div className="ph" style={{ ...cssv({ "--g": G.g, "--ar": ar }), ...style }}><Photo k={photo || sc} alt={cap} sizes={sizes} fallback={<Scene k={sc} label={cap} />} /></div>;
+  const k = photo || sc;
+  // Missing service photo → group photo → illustration.
+  const groupPic = k !== sc ? <Photo k={sc} alt={cap} sizes={sizes} fallback={<Scene k={sc} label={cap} />} /> : <Scene k={sc} label={cap} />;
+  const main = <Photo k={k} alt={cap} sizes={sizes} fallback={groupPic} />;
+  return <div className="ph" style={{ ...cssv({ "--g": G.g, "--ar": ar }), ...style }}>{photo2 ? <Duo main={main} tag={PHOTOS[k]?.tag} k2={photo2} sizes={sizes} /> : main}</div>;
 }
+
+/** Two photos side by side (e.g. Maid Girl / Maid Boy). If the second file is missing, only the first is shown. */
+function Duo({ main, tag, k2, sizes }: { main: ReactNode; tag?: string; k2: string; sizes?: string }) {
+  const [ok, setOk] = useState(true);
+  if (!ok) return <>{main}</>;
+  const tag2 = PHOTOS[k2]?.tag;
+  return <div className="ph-duo">
+    <div>{main}{tag && <span className="ph-tag">{tag}</span>}</div>
+    <div><Photo k={k2} sizes={sizes} fallback={<Gone on={() => setOk(false)} />} />{tag2 && <span className="ph-tag">{tag2}</span>}</div>
+  </div>;
+}
+function Gone({ on }: { on: () => void }) { useEffect(() => { on(); }, [on]); return null; }

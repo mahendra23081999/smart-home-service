@@ -213,9 +213,9 @@ export function slideSeed(): Slide[] {
 /* Site photography — our own images in public/images/<key>.jpg (list in src/lib/photos.json).
    Keys: hero/group keys (family, maid, cook, …) plus one key per service slug, so every service card has its own photo.
    Not photos of listed staff. An admin-uploaded photo always overrides these. */
-export type Pic = { src: string; by: string; source: string; page: string; alt: string; indian: boolean };
+export type Pic = { src: string; by: string; source: string; page: string; alt: string; indian: boolean; tag?: string };
 export const PHOTOS: Record<string, Pic> = Object.fromEntries(
-  Object.entries(photoList.photos as Record<string, Omit<Pic, "src"> & { remote?: string }>).map(([k, p]) => [k, { src: `/images/${k}.jpg`, by: p.by, source: p.source, page: p.page, alt: p.alt, indian: p.indian }]),
+  Object.entries(photoList.photos as Record<string, Omit<Pic, "src"> & { remote?: string }>).map(([k, p]) => [k, { src: `/images/${k}.jpg`, by: p.by, source: p.source, page: p.page, alt: p.alt, indian: p.indian, tag: p.tag }]),
 );
 
 export const HS_BG = ["linear-gradient(135deg,#0b1f4d,#163a85 55%,#1e4fa6)", "linear-gradient(135deg,#0f2a66,#1d3f8c 55%,#2a5fc4)", "linear-gradient(135deg,#0b1f4d,#1d3f8c 55%,#3f8a12)", "linear-gradient(135deg,#0f2a66,#163a85 55%,#3f7fd6)", "linear-gradient(135deg,#081739,#163a85 60%,#1e4fa6)", "linear-gradient(135deg,#0b1f4d,#1d3f8c 50%,#2a5fc4)"];

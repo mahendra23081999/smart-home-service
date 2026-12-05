@@ -3,7 +3,7 @@ import { createContext, useContext, useId, useRef, useState, type ChangeEvent, t
 import Link from "next/link";
 import { DUTY, GROUPS, STATUSES, ST_COLOR, STAFF_COLOR, VER_ITEMS, type Booking, type Faq, type Group, type Review, type Service, type Staff } from "@/lib/data";
 import { useStore, today } from "@/lib/store";
-import { activeCities, activeSvcs, areaOpts, availText, cityName, cityOpts, dutyName, fmtDT, normPhone, photoKey, priceText, ranked, readForm, sceneFor, svcBy, svcName, verCount, V, type FD } from "@/lib/utils";
+import { activeCities, activeSvcs, areaOpts, availText, cityName, cityOpts, dutyName, fmtDT, normPhone, photoAlt, photoKey, priceText, ranked, readForm, sceneFor, svcBy, svcName, verCount, V, type FD } from "@/lib/utils";
 import { Ic, Ph, StarIc } from "./art";
 
 /* ================= Forms ================= */
@@ -111,7 +111,7 @@ export function SvcCard({ s }: { s: Service }) {
   const { startBooking } = useStore();
   return <article className="card svc-card reveal">
     <Link href={`/services/${s.slug}`} aria-label={s.name} className="svc-media">
-      <Ph group={s.group} cap={s.cap} img={s.img} scene={sceneFor(s)} photo={photoKey(s)} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 300px" />
+      <Ph group={s.group} cap={s.cap} img={s.img} scene={sceneFor(s)} photo={photoKey(s)} photo2={photoAlt(s)} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 300px" />
       <span className="svc-shade" />
       <span className="svc-cat"><span className="svc-cat-ic" style={{ background: GROUPS[s.group]?.g }}><Ic n={GROUPS[s.group]?.ic || "home"} s={14} sw={2} /></span>{GROUPS[s.group]?.n}</span>
       <span className="svc-ver"><Ic n="shield" s={13} sw={2.2} /> Verified staff</span>

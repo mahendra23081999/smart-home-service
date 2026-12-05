@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CITY_GRAD, DUTY, GROUPS, LANGS, POL, STAFF_COLOR, STEPS, VER_DESC, VER_ITEMS, WHY, serviceFaqs, today, type Group } from "@/lib/data";
 import { useStore } from "@/lib/store";
-import { activeCities, activeSvcs, availText, cityBy, cityName, cityOpts, dutyName, fmtDate, landingSlug, normPhone, photoKey, priceText, publicStaff, ranked, readForm, sceneFor, svcBy, svcName, V, type MatchReq } from "@/lib/utils";
+import { activeCities, activeSvcs, availText, cityBy, cityName, cityOpts, dutyName, fmtDate, landingSlug, normPhone, photoAlt, photoKey, priceText, publicStaff, ranked, readForm, sceneFor, svcBy, svcName, V, type MatchReq } from "@/lib/utils";
 import { cssv, Ic, Ph, StarIc } from "@/components/art";
 import { Avatar, CtaBlock, DemoTag, FaqBlock, Field, Form, InterviewModal, NotFoundView, PageHead, ProCard, QuickEnquiry, ReviewCards, SvcCard, SvcSelect, VerBadge, type Errs } from "@/components/blocks";
 import HeroSlider from "@/components/HeroSlider";
@@ -119,7 +119,7 @@ export function ServiceDetailView({ slug }: { slug: string }) {
       <h1>{s.name}</h1><p>{s.short} {G.intro}</p>
       <div className="hero-cta" style={{ marginBottom: 0 }}><button className="btn btn-primary" onClick={() => startBooking({ service: slug })}>Book {s.name} <Ic n="arrow" s={16} /></button><button className="btn btn-wa" onClick={() => openWA(`Hi, I want to enquire about ${s.name}.`)}>WhatsApp enquiry</button></div>
       {priceText(s) && <p style={{ marginTop: 14, color: "#9be8d6", fontWeight: 600 }}>{priceText(s)}</p>}
-    </div><div><Ph group={s.group} cap={s.cap} ar="16/10" img={s.img} scene={sceneFor(s)} photo={photoKey(s)} sizes="(max-width: 960px) 100vw, 480px" style={{ borderRadius: 22 }} /></div></div></section>
+    </div><div><Ph group={s.group} cap={s.cap} ar="16/10" img={s.img} scene={sceneFor(s)} photo={photoKey(s)} photo2={photoAlt(s)} sizes="(max-width: 960px) 100vw, 480px" style={{ borderRadius: 22 }} /></div></div></section>
     <section className="sec"><div className="container split"><div>
       {s.group === "care" && <div className="note warn" style={{ marginBottom: 22 }}><Ic n="care" s={20} /><div><b>Caregiver vs nurse.</b> {slug === "home-nursing" ? "Home nursing is offered only by professionals whose nursing qualifications (e.g. GNM/ANM/B.Sc Nursing and council registration) have been verified by our team. Clinical tasks are done only as prescribed by the treating doctor." : <>Patient and elder caretakers are <b>non-clinical attendants</b>. They help with daily living, hygiene and mobility, and can remind about medicines — they do not administer injections, IVs or change doses. For clinical needs, ask about Home Nursing Assistance, offered only where qualifications are verified.</>}</div></div>}
       <h2>Benefits of our {s.name.toLowerCase()}</h2>
@@ -272,7 +272,7 @@ export function CityServiceView({ svc, city }: { svc: string; city: string }) {
     <PageHead title={`${s.name} in ${c.name}`} sub={`${s.short} Available in all areas of ${c.name}.`} cr={[["/locations", "Locations"], [`/locations/${city}`, c.name], [null, s.name]]} />
     <section className="sec"><div className="container split"><div>
       <div className="note info" style={{ marginBottom: 22 }}><Ic n="clock" s={18} /><div><b>{s.name} hours in {c.name}:</b> {cityHours(city)}</div></div>
-      <Ph group={s.group} cap={`${s.cap} — ${c.name}`} ar="16/8" img={s.img} scene={sceneFor(s)} photo={photoKey(s)} sizes="(max-width: 960px) 100vw, 720px" style={{ borderRadius: 22 }} />
+      <Ph group={s.group} cap={`${s.cap} — ${c.name}`} ar="16/8" img={s.img} scene={sceneFor(s)} photo={photoKey(s)} photo2={photoAlt(s)} sizes="(max-width: 960px) 100vw, 720px" style={{ borderRadius: 22 }} />
       <h2 style={{ marginTop: 28 }}>Why families in {c.name} book with us</h2>
       <ul className="list-check" style={{ marginBottom: 28 }}>{[`Service available in all areas of ${c.name}.`, "Language match: Gujarati and Hindi speaking staff, with English where needed.", "Interview in person or on video before you confirm.", "Replacement assistance as per policy."].map(x => <li key={x}><Ic n="check" s={18} sw={2.4} /><span>{x}</span></li>)}</ul>
       <h2>What&apos;s included</h2><ul className="list-check" style={{ marginBottom: 28 }}>{s.resp.map(r => <li key={r}><Ic n="check" s={18} sw={2.4} /><span>{r}</span></li>)}</ul>
