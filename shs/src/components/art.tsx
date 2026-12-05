@@ -182,9 +182,9 @@ export function Photo({ k, alt, sizes = "(max-width: 640px) 100vw, (max-width: 1
   if (!P || bad) return <>{fallback}</>;
   return <Image src={P.src} alt={alt || P.alt} fill sizes={sizes} priority={eager} quality={78} style={{ objectFit: "cover", objectPosition: "center 30%" }} onError={() => setBad(true)} />;
 }
-export const PhotoCredit = ({ k }: { k: string }) => { const P = PHOTOS[k]; return P ? <a className="credit" href={P.page} target="_blank" rel="noopener noreferrer">Representative photo · {P.by} / {P.source}</a> : null; };
+export const PhotoCredit = ({ k }: { k: string }) => { const P = PHOTOS[k]; return P?.page ? <a className="credit" href={P.page} target="_blank" rel="noopener noreferrer">Representative photo · {P.by} / {P.source}</a> : null; };
 
-/** Image slot: admin-uploaded photo → stock photo → illustration (or icon). */
+/** Image slot: admin-uploaded photo → site photo → illustration (or icon). */
 export function Ph({ group, cap, ar = "4/3", icon, img, scene, photo, style, sizes }: { group?: Group | string; cap: string; ar?: string; icon?: string; img?: string; scene?: string; photo?: string; style?: CSSProperties; sizes?: string }) {
   const G = GROUPS[(group as Group)] || GROUPS.maid;
   if (img) return <div className="ph" style={{ ...cssv({ "--ar": ar }), ...style }}><img src={img} alt={cap} loading="lazy" /></div>;

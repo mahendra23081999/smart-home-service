@@ -28,7 +28,7 @@ export const areaOpts = (S: State, city?: string): [string, string][] => (cityBy
 export const priceText = (s?: Service) => s && s.price ? `From ${inr(s.price)}${s.unit && s.unit !== "one-time" ? "/" + s.unit : ""}` : "";
 export const sceneFor = (s?: { scene?: string; slug?: string; group?: string }) => !s ? "maid" : s.scene || (s.slug === "office-boy" ? "office" : ({ maid: "maid", clean: "clean", cook: "cook", child: "child", care: "care", driver: "driver" } as Record<string, string>)[s.group || ""] || "maid");
 
-/** Each service has its own stock photo (PHOTOS in lib/data.ts); new services fall back to their group's photo. */
+/** Each service has its own photo (PHOTOS in lib/data.ts); new services fall back to their group's photo. */
 export const photoKey = (s?: { slug?: string; group?: string; scene?: string }) => (s?.slug && PHOTOS[s.slug] ? s.slug : sceneFor(s));
 
 export const verCount = (p: Staff) => VER_ITEMS.filter(([k]) => p.ver?.[k] === "Done").length;
