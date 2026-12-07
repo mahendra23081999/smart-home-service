@@ -19,7 +19,7 @@
     "live-in-maid": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Live-in maid serving dinner to an Indian family at home"},
     "domestic-couple": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Domestic couple setting the dining table together"},
     "cook-service": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Home cook making fresh rotis in an Indian kitchen"},
-    "home-chef": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Home chef garnishing a Gujarati thali in a warm kitchen","tag":"Female Chef"},
+    "home-chef": {"indian":true,"source":"Pexels","by":"","page":"https://www.pexels.com/photo/man-in-white-chef-uniform-cooking-in-the-kitchen-8629081/","alt":"Young male chef in a white chef coat cooking at the stove","tag":"Male Chef"},
     "home-chef--alt": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Male home chef cooking in a home kitchen","tag":"Male Chef"},
     "housekeeping": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Housekeeper arranging fresh towels in a clean bathroom"},
     "deep-cleaning": {"indian":true,"source":"Smart Home Service","by":"","page":"","alt":"Professional cleaner deep-cleaning a fabric sofa with an extraction machine"},
