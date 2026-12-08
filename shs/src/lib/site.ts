@@ -8,7 +8,7 @@ export const WHATSAPP = "918799056949";         // wa.me number: country code + 
 /** Old contact values that may still be saved in visitors' browsers; replaced with the ones above on load. */
 export const OLD_NUMBERS = ["9636326949", "8160735095"]; // old office number, Daksh
 // Working hours: every city, including Ahmedabad, round the clock.
-export const HOURS = "Open 24/7 — all cities, Mon–Sun";
+export const HOURS = "Open 24/7 — all cities";
 /** Service hours for one city's pages. */
 export const cityHours = (_slug: string) => "24/7 — day and night, all 7 days";
 export const EMAIL = "smarthomeserviceahmedabad@gmail.com";

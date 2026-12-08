@@ -69,7 +69,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (st.address === "Ahmedabad, Gujarat" || st.address.includes("Pushpak Apartment")) st.address = base.settings.address; // old address
           const isOld = (v: string) => OLD_NUMBERS.some(n => v.replace(/\D/g, "").endsWith(n));
           if (isOld(st.phone)) st.phone = base.settings.phone; // old numbers (old office, Daksh)
-          if (!st.hours || st.hours === "Mon–Sun · 8:00 AM – 8:00 PM" || st.hours === "Ahmedabad: Mon–Sun · 8:00 AM – 8:00 PM | Other cities: 24/7") st.hours = base.settings.hours; // old hours
+          if (!st.hours || /mon\s*[–-]\s*sun/i.test(st.hours)) st.hours = base.settings.hours; // old hours
           if (isOld(st.wa)) st.wa = base.settings.wa;
           // Surat is no longer served: drop it from saved data.
           const cities = (d.cities || base.cities).filter(c => c.slug !== "surat");
